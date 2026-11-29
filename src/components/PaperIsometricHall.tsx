@@ -106,14 +106,11 @@ export default function PaperIsometricHall({
               {[1, 2, 3, 4, 5, 6].map((seatNum) => {
                 const guest = findGuestAt('Head Table', 'Front', seatNum);
                 const isSelected = Boolean(guest && selectedGuest?.id === guest.id);
-                const isNeighbor = Boolean(guest && neighborIds.has(guest.id));
                 return (
                   <button
                     key={`iso-ht-${seatNum}`}
                     type="button"
-                    className={`iso-chair ${isSelected ? 'is-selected' : ''} ${
-                      isNeighbor ? 'is-neighbor' : ''
-                    }`}
+                    className={`iso-chair ${isSelected ? 'is-selected' : ''}`}
                     title={guest ? `${guest.name} · Head Table Seat ${seatNum}` : `Seat ${seatNum}`}
                     onClick={() => guest && onSelectGuest(guest)}
                   >
@@ -150,14 +147,11 @@ export default function PaperIsometricHall({
                       {Array.from({ length: 12 }, (_, idx) => idx + 1).map((seatNum) => {
                         const guest = findGuestAt(tId, 'Left', seatNum);
                         const isSelected = Boolean(guest && selectedGuest?.id === guest.id);
-                        const isNeighbor = Boolean(guest && neighborIds.has(guest.id));
                         return (
                           <button
                             key={`${tId}-L-${seatNum}`}
                             type="button"
-                            className={`iso-chair ${isSelected ? 'is-selected' : ''} ${
-                              isNeighbor ? 'is-neighbor' : ''
-                            }`}
+                            className={`iso-chair ${isSelected ? 'is-selected' : ''}`}
                             title={
                               guest
                                 ? `${guest.name} · ${tId} Left Seat ${seatNum}`
@@ -189,14 +183,11 @@ export default function PaperIsometricHall({
                       {Array.from({ length: 12 }, (_, idx) => idx + 1).map((seatNum) => {
                         const guest = findGuestAt(tId, 'Right', seatNum);
                         const isSelected = Boolean(guest && selectedGuest?.id === guest.id);
-                        const isNeighbor = Boolean(guest && neighborIds.has(guest.id));
                         return (
                           <button
                             key={`${tId}-R-${seatNum}`}
                             type="button"
-                            className={`iso-chair ${isSelected ? 'is-selected' : ''} ${
-                              isNeighbor ? 'is-neighbor' : ''
-                            }`}
+                            className={`iso-chair ${isSelected ? 'is-selected' : ''}`}
                             title={
                               guest
                                 ? `${guest.name} · ${tId} Right Seat ${seatNum}`

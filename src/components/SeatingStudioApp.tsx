@@ -23,7 +23,7 @@ import LaceEnvelope3D from '@/components/LaceEnvelope3D';
 import PaperIsometricHall from '@/components/PaperIsometricHall';
 import EditorialBooklet3D from '@/components/EditorialBooklet3D';
 
-const STORAGE_KEY = 'christy_erisson_seating_next_v1';
+const STORAGE_KEY = 'christy_erisson_seating_next_v2';
 
 interface PersistedState {
   event: EventInfo;
@@ -43,11 +43,11 @@ function createInitialState(): PersistedState {
   return {
     event: { ...DEFAULT_EVENT },
     guests: DEFAULT_GUESTS.map((g) => ({ ...g })),
-    design: 'webgl-eagle',
+    design: 'editorial-booklet',
     showTablemates: true,
     showMeal: true,
     autocomplete: true,
-    activeGuestId: 't2-l7', // Jane Appleseed default showcase seat
+    activeGuestId: 't2-l7', // Studio showcase starts on Jane Appleseed
     qrUrlOverride: null
   };
 }
@@ -56,6 +56,7 @@ export default function SeatingStudioApp() {
   const [appState, setAppState] = useState<PersistedState>(createInitialState);
   const [hydrated, setHydrated] = useState(false);
   const [isGuestMode, setIsGuestMode] = useState(false);
+  const [simulatedWeddingTime, setSimulatedWeddingTime] = useState<string | null>(null);
   const [studioTab, setStudioTab] = useState<StudioTab>('options');
   const [frameMode, setFrameMode] = useState<StageFrameMode>('wide');
 
@@ -103,12 +104,17 @@ export default function SeatingStudioApp() {
     const params = new URLSearchParams(window.location.search);
     const paramDesign = params.get('design') as DesignId | null;
     const paramView = params.get('view');
+    const paramSimTime = params.get('simTime');
 
     if (paramDesign && DESIGNS.some((d) => d.id === paramDesign)) {
       next.design = paramDesign;
     }
+    if (paramSimTime && /^\d{2}:\d{2}$/.test(paramSimTime)) {
+      setSimulatedWeddingTime(paramSimTime);
+    }
     if (paramView === 'guest') {
       setIsGuestMode(true);
+      next.activeGuestId = null; // Fresh empty lookup when guests scan QR
       document.body.classList.add('guest-mode');
     } else {
       document.body.classList.remove('guest-mode');
@@ -481,6 +487,32 @@ export default function SeatingStudioApp() {
                       </label>
                     </div>
                   </div>
+
+                  <div className="control-group">
+                    <span className="control-label">Rundown Countdown Preview</span>
+                    <span className="control-hint">
+                      Test how the Next Event Countdown behaves during 14 Feb 2027:
+                    </span>
+                    <div className="sim-pills">
+                      {(
+                        [
+                          [null, 'Live Clock'],
+                          ['15:45', '3:45 PM (Pre-Ceremony)'],
+                          ['18:12', '6:12 PM (Before Dinner)'],
+                          ['20:15', '8:15 PM (Before Cake)']
+                        ] as [string | null, string][]
+                      ).map(([val, label]) => (
+                        <button
+                          key={label}
+                          type="button"
+                          className={`sim-pill ${simulatedWeddingTime === val ? 'active' : ''}`}
+                          onClick={() => setSimulatedWeddingTime(val)}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -826,6 +858,24 @@ export default function SeatingStudioApp() {
                     </button>
                   </form>
 
+                  {isGuestMode && !selectedGuest && (
+                    <div className="guest-test-hints">
+                      <span>Try testing:</span>
+                      {['Jane Appleseed', 'Chloé Laurent', "Liam O'Connor", 'Elena Vance'].map(
+                        (sample) => (
+                          <button
+                            key={sample}
+                            type="button"
+                            className="guest-hint-pill"
+                            onClick={() => handleQuickDemoGuest(sample)}
+                          >
+                            {sample}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  )}
+
                   {searchFeedback && (
                     <div className="lookup-feedback-banner">
                       {searchFeedback.mode === 'none' ? (
@@ -895,6 +945,7 @@ export default function SeatingStudioApp() {
                       onSelectGuest={handleSelectGuest}
                       showMeal={appState.showMeal}
                       showTablemates={appState.showTablemates}
+                      simulatedWeddingTime={simulatedWeddingTime}
                     />
                   )}
                 </section>

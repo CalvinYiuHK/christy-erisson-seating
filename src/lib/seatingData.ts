@@ -59,6 +59,16 @@ export interface TimelineItem {
   time: string;
   title: string;
   icon: 'chapel' | 'rings' | 'champagne' | 'camera' | 'dinner' | 'cake' | 'disco' | 'car';
+  hour24: string;
+  isoTime: string;
+}
+
+export interface RundownStatus {
+  phase: 'before-day' | 'during-day' | 'after-day';
+  currentEvent: TimelineItem | null;
+  nextEvent: TimelineItem | null;
+  remainingMs: number;
+  progressPct: number;
 }
 
 export interface DetailsInfo {
@@ -133,12 +143,12 @@ export const DESIGNS: DesignMeta[] = [
   {
     id: 'editorial-booklet',
     number: '05',
-    name: 'Bendooley 3D Editorial Booklet',
-    shortName: '3D Booklet',
-    tag: 'All-in-One',
-    techBadge: '3D Card Deck',
+    name: 'Bendooley 2D Editorial Booklet',
+    shortName: '2D Booklet',
+    tag: 'Recommended · 2D',
+    techBadge: 'Crisp 2D + Eagle Map',
     description:
-      '4-tab luxury concierge booklet pairing a double-framed cotton seat card, full clickable 3-long-table Eagle Map, exact 2×4 hand-drawn Our Timeline, and Bendooley Estate Details.'
+      'Clean 2D stationery experience styled after Christy & Erisson’s site — live Next Event Countdown from their rundown, instant seat card + 2D Eagle-Eye map pinpointing only your chair, plus Our Timeline & Details.'
   }
 ];
 
@@ -304,15 +314,58 @@ DEFAULT_GUESTS.forEach((g) => {
 });
 
 export const SCHEDULE: TimelineItem[] = [
-  { time: '3:30 PM', title: 'Arrival Time', icon: 'chapel' },
-  { time: '4:00 PM', title: 'The Ceremony', icon: 'rings' },
-  { time: '5:00 PM', title: 'Cocktails & Canapés', icon: 'champagne' },
-  { time: '5:30 PM', title: 'Photos', icon: 'camera' },
-  { time: '6:30 PM', title: 'Dinner', icon: 'dinner' },
-  { time: '8:30 PM', title: 'Cake Cutting', icon: 'cake' },
-  { time: '9:00 PM', title: 'Party', icon: 'disco' },
-  { time: '10:00 PM', title: 'Farewells', icon: 'car' }
+  { time: '3:30 PM', title: 'Arrival Time', icon: 'chapel', hour24: '15:30', isoTime: '2027-02-14T15:30:00+11:00' },
+  { time: '4:00 PM', title: 'The Ceremony', icon: 'rings', hour24: '16:00', isoTime: '2027-02-14T16:00:00+11:00' },
+  { time: '5:00 PM', title: 'Cocktails & Canapés', icon: 'champagne', hour24: '17:00', isoTime: '2027-02-14T17:00:00+11:00' },
+  { time: '5:30 PM', title: 'Photos', icon: 'camera', hour24: '17:30', isoTime: '2027-02-14T17:30:00+11:00' },
+  { time: '6:30 PM', title: 'Dinner', icon: 'dinner', hour24: '18:30', isoTime: '2027-02-14T18:30:00+11:00' },
+  { time: '8:30 PM', title: 'Cake Cutting', icon: 'cake', hour24: '20:30', isoTime: '2027-02-14T20:30:00+11:00' },
+  { time: '9:00 PM', title: 'Party', icon: 'disco', hour24: '21:00', isoTime: '2027-02-14T21:00:00+11:00' },
+  { time: '10:00 PM', title: 'Farewells', icon: 'car', hour24: '22:00', isoTime: '2027-02-14T22:00:00+11:00' }
 ];
+
+export function getRundownStatus(nowMs: number): RundownStatus {
+  const startMs = Date.parse(SCHEDULE[0].isoTime);
+  const endMs = Date.parse(SCHEDULE[SCHEDULE.length - 1].isoTime);
+
+  if (nowMs < startMs) {
+    return {
+      phase: 'before-day',
+      currentEvent: null,
+      nextEvent: SCHEDULE[0],
+      remainingMs: startMs - nowMs,
+      progressPct: 0
+    };
+  }
+
+  if (nowMs >= endMs) {
+    return {
+      phase: 'after-day',
+      currentEvent: SCHEDULE[SCHEDULE.length - 1],
+      nextEvent: null,
+      remainingMs: 0,
+      progressPct: 100
+    };
+  }
+
+  const nextIdx = SCHEDULE.findIndex((item) => Date.parse(item.isoTime) > nowMs);
+  const resolvedIdx = nextIdx === -1 ? SCHEDULE.length - 1 : nextIdx;
+  const currentEvent = resolvedIdx > 0 ? SCHEDULE[resolvedIdx - 1] : null;
+  const nextEvent = SCHEDULE[resolvedIdx];
+  const remainingMs = Math.max(0, Date.parse(nextEvent.isoTime) - nowMs);
+  const progressPct = Math.min(
+    100,
+    Math.max(0, Math.round(((nowMs - startMs) / (endMs - startMs)) * 100))
+  );
+
+  return {
+    phase: 'during-day',
+    currentEvent,
+    nextEvent,
+    remainingMs,
+    progressPct
+  };
+}
 
 export const DETAILS: DetailsInfo = {
   ceremony: '4:00 PM at The Stables, Bendooley Estate',

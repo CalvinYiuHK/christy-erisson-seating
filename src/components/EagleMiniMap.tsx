@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Guest, TABLES, getSeatNeighbors } from '@/lib/seatingData';
+import { Guest, TABLES } from '@/lib/seatingData';
 
 interface EagleMiniMapProps {
   guests: Guest[];
@@ -22,15 +22,6 @@ export default function EagleMiniMap({
   onSelectGuest,
   variant = 'oxblood'
 }: EagleMiniMapProps) {
-  const neighbors = selectedGuest ? getSeatNeighbors(selectedGuest, guests) : null;
-  const neighborIds = new Set(
-    [
-      neighbors?.leftNeighbor?.id,
-      neighbors?.rightNeighbor?.id,
-      neighbors?.acrossNeighbor?.id
-    ].filter((id): id is string => Boolean(id))
-  );
-
   const isPaper = variant === 'paper';
   const colors = isPaper
     ? {
@@ -46,8 +37,6 @@ export default function EagleMiniMap({
         activeFill: '#460000',
         activeStroke: '#460000',
         activeText: '#FEFDFA',
-        neighborFill: 'rgba(184, 146, 86, 0.25)',
-        neighborStroke: '#9D7737',
         pulse: '#460000'
       }
     : {
@@ -63,8 +52,6 @@ export default function EagleMiniMap({
         activeFill: '#E9C46A',
         activeStroke: '#FEFDFA',
         activeText: '#3D0303',
-        neighborFill: 'rgba(233, 196, 106, 0.26)',
-        neighborStroke: '#E9C46A',
         pulse: '#E9C46A'
       };
 
@@ -105,9 +92,9 @@ export default function EagleMiniMap({
 
         {/* Head Table (North End, 6 Seats) */}
         <rect
-          x="122"
+          x="90"
           y="60"
-          width="176"
+          width="240"
           height="22"
           rx="4"
           fill={colors.tableFill}
@@ -120,9 +107,9 @@ export default function EagleMiniMap({
           textAnchor="middle"
           fill={colors.zoneText}
           fontFamily="'Cormorant Garamond', Georgia, serif"
-          fontSize="9.5"
+          fontSize="8.8"
           fontWeight="700"
-          letterSpacing="1.6"
+          letterSpacing="1.3"
         >
           HEAD TABLE · CHRISTY &amp; ERISSON
         </text>
@@ -131,7 +118,6 @@ export default function EagleMiniMap({
           const cy = 46;
           const guest = findGuestAt('Head Table', 'Front', seatNum);
           const isSelected = Boolean(guest && selectedGuest?.id === guest.id);
-          const isNeighbor = Boolean(guest && neighborIds.has(guest.id));
           return (
             <g
               key={`ht-${seatNum}`}
@@ -157,20 +143,8 @@ export default function EagleMiniMap({
                 cx={cx}
                 cy={cy}
                 r="8.5"
-                fill={
-                  isSelected
-                    ? colors.activeFill
-                    : isNeighbor
-                    ? colors.neighborFill
-                    : colors.seatFill
-                }
-                stroke={
-                  isSelected
-                    ? colors.activeStroke
-                    : isNeighbor
-                    ? colors.neighborStroke
-                    : colors.seatStroke
-                }
+                fill={isSelected ? colors.activeFill : colors.seatFill}
+                stroke={isSelected ? colors.activeStroke : colors.seatStroke}
                 strokeWidth={isSelected ? '1.8' : '1.1'}
               />
               <text
@@ -270,7 +244,6 @@ export default function EagleMiniMap({
                   const cx = side === 'Left' ? tInfo.x - 24 : tInfo.x + 24;
                   const guest = findGuestAt(tInfo.id, side, seatNum);
                   const isSelected = Boolean(guest && selectedGuest?.id === guest.id);
-                  const isNeighbor = Boolean(guest && neighborIds.has(guest.id));
 
                   return (
                     <g
@@ -299,20 +272,8 @@ export default function EagleMiniMap({
                         cx={cx}
                         cy={cy}
                         r="8"
-                        fill={
-                          isSelected
-                            ? colors.activeFill
-                            : isNeighbor
-                            ? colors.neighborFill
-                            : colors.seatFill
-                        }
-                        stroke={
-                          isSelected
-                            ? colors.activeStroke
-                            : isNeighbor
-                            ? colors.neighborStroke
-                            : colors.seatStroke
-                        }
+                        fill={isSelected ? colors.activeFill : colors.seatFill}
+                        stroke={isSelected ? colors.activeStroke : colors.seatStroke}
                         strokeWidth={isSelected ? '1.8' : '1'}
                       />
                       <text
@@ -409,9 +370,6 @@ export default function EagleMiniMap({
       <div className="eagle-legend">
         <span className="eagle-legend-item">
           <span className="legend-dot is-you" /> Your Seat
-        </span>
-        <span className="eagle-legend-item">
-          <span className="legend-dot is-neighbor" /> Beside / Across
         </span>
         <span className="eagle-legend-item">Tap any seat 1–12 to preview</span>
       </div>

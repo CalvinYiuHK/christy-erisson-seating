@@ -553,29 +553,14 @@ export default function EagleWebGLHall({
     const refs = sceneRefs.current;
     if (!refs.chairs.size || !refs.beaconGroup) return;
 
-    const neighbors = selectedGuest ? getSeatNeighbors(selectedGuest, guests) : null;
-    const neighborIds = new Set(
-      [
-        neighbors?.leftNeighbor?.id,
-        neighbors?.rightNeighbor?.id,
-        neighbors?.acrossNeighbor?.id
-      ].filter((id): id is string => Boolean(id))
-    );
-
     refs.chairs.forEach((entry, id) => {
       const isSelected = selectedGuest?.id === id;
-      const isNeighbor = neighborIds.has(id);
 
       if (isSelected) {
         entry.seatMat.color.setHex(0xf7d57f);
         entry.seatMat.emissive.setHex(0x8a5d14);
         entry.backMat.color.setHex(0xfff5db);
         entry.backMat.emissive.setHex(0x6e4710);
-      } else if (isNeighbor) {
-        entry.seatMat.color.setHex(0xdcb48c);
-        entry.seatMat.emissive.setHex(0x3a1c0a);
-        entry.backMat.color.setHex(0xc99c74);
-        entry.backMat.emissive.setHex(0x281006);
       } else {
         entry.seatMat.color.setHex(0x7b2528);
         entry.seatMat.emissive.setHex(0x000000);
