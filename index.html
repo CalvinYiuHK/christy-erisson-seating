@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Christy &amp; Erisson — Digital Seating Chart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Studio Sidebar (hidden in ?view=guest mode) -->
+    <aside class="studio-panel" aria-label="Mockup Studio Controls">
+      <header class="studio-header">
+        <div>
+          <p class="studio-eyebrow">Interactive Prototype</p>
+          <h1 class="studio-title">Seating Chart Studio</h1>
+          <p class="studio-subtitle">Inspired by @peppermintpress · Live mobile preview &amp; 4 guest experiences</p>
+        </div>
+        <div class="studio-header-actions">
+          <a id="pure-guest-link" class="btn btn-secondary btn-sm" href="?view=guest" target="_blank" rel="noopener">Pure Guest View ↗</a>
+          <button id="reset-demo-btn" type="button" class="btn btn-ghost btn-sm">Reset Demo</button>
+        </div>
+      </header>
+
+      <!-- 4-Idea Switcher Pills -->
+      <section class="idea-switcher-section" aria-label="Experience Concepts">
+        <div class="section-label-row">
+          <span class="section-label">Experience Concept</span>
+          <span id="active-idea-badge" class="badge-pill">Reel Match</span>
+        </div>
+        <div id="idea-pills" class="idea-pills" role="tablist" aria-label="4 seating plan ideas"></div>
+        <p id="active-idea-desc" class="idea-description"></p>
+      </section>
+
+      <!-- Studio Tabs -->
+      <nav class="studio-tabs" role="tablist" aria-label="Studio Sections">
+        <button type="button" class="studio-tab active" data-studio-tab="design" role="tab" aria-selected="true">Design</button>
+        <button type="button" class="studio-tab" data-studio-tab="guests" role="tab" aria-selected="false">Guests</button>
+        <button type="button" class="studio-tab" data-studio-tab="qr" role="tab" aria-selected="false">QR Code</button>
+        <button type="button" class="studio-tab" data-studio-tab="ideas" role="tab" aria-selected="false">Ideas</button>
+      </nav>
+
+      <div class="studio-tab-body">
+        <!-- TAB 1: DESIGN -->
+        <section id="studio-panel-design" class="studio-pane active" data-studio-pane="design">
+          <div class="control-group">
+            <label class="control-label">Stationery Palette</label>
+            <div id="palette-grid" class="palette-grid"></div>
+          </div>
+
+          <div class="control-group color-picker-row">
+            <div class="color-picker-meta">
+              <label for="custom-color-input" class="control-label">Custom Background Color</label>
+              <span class="control-hint">Auto-adjusts ink &amp; button contrast</span>
+            </div>
+            <div class="color-picker-actions">
+              <input id="custom-color-input" type="color" value="#4A1220" aria-label="Custom background color">
+              <button id="reset-color-btn" type="button" class="btn btn-ghost btn-xs">Use Palette Default</button>
+            </div>
+          </div>
+
+          <div class="control-grid">
+            <div class="control-group">
+              <label for="input-couple" class="control-label">Couple Names</label>
+              <input id="input-couple" type="text" class="text-input" placeholder="Christy &amp; Erisson">
+            </div>
+            <div class="control-group">
+              <label for="input-date" class="control-label">Wedding Date</label>
+              <input id="input-date" type="text" class="text-input" placeholder="25 · 11 · 2026">
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="input-venue" class="control-label">Venue Name</label>
+            <input id="input-venue" type="text" class="text-input" placeholder="The Glasshouse Conservatory">
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Guest Display Options</span>
+            <div class="toggle-list">
+              <label class="toggle-item">
+                <input id="toggle-tablemates" type="checkbox" checked>
+                <span>Show tablemates at the same table</span>
+              </label>
+              <label class="toggle-item">
+                <input id="toggle-meal" type="checkbox" checked>
+                <span>Show dietary / meal badge</span>
+              </label>
+              <label class="toggle-item">
+                <input id="toggle-autocomplete" type="checkbox" checked>
+                <span>Live autocomplete suggestions while typing</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: GUESTS -->
+        <section id="studio-panel-guests" class="studio-pane" data-studio-pane="guests">
+          <div class="guests-summary-bar">
+            <span id="guests-summary-text" class="guests-summary-text">40 guests · 9 tables</span>
+            <span class="control-hint">Changes save locally</span>
+          </div>
+
+          <form id="add-guest-form" class="add-guest-card">
+            <div class="add-guest-title">Add a Guest</div>
+            <div class="add-guest-row">
+              <input id="add-guest-name" type="text" class="text-input" placeholder="Full name (e.g. Taylor Reed)" required>
+              <select id="add-guest-table" class="select-input" aria-label="Assigned table"></select>
+            </div>
+            <div class="add-guest-row">
+              <input id="add-guest-meal" type="text" class="text-input" placeholder="Meal / dietary (optional)">
+              <input id="add-guest-note" type="text" class="text-input" placeholder="Personal note (optional)">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Add Guest to Chart</button>
+          </form>
+
+          <details class="csv-import-details">
+            <summary class="csv-import-summary">Paste / Import CSV (bulk update)</summary>
+            <div class="csv-import-body">
+              <p class="control-hint">Format per line: <code>Name, Table, Meal, Note</code> (Table can be <code>1</code>–<code>8</code> or <code>Head Table</code>).</p>
+              <textarea id="csv-input" class="textarea-input" rows="4" placeholder="Name, Table, Meal, Note&#10;Sophie Martin, 4, Wild Barramundi, So glad you are here!&#10;Benji Patel, 2, Vegan Tasting Plate (VG), See you on the dance floor!"></textarea>
+              <div class="csv-import-actions">
+                <button id="import-csv-btn" type="button" class="btn btn-secondary btn-sm">Import CSV</button>
+                <span id="csv-status" class="status-msg" aria-live="polite"></span>
+              </div>
+            </div>
+          </details>
+
+          <div class="guest-search-bar">
+            <input id="studio-guest-filter" type="search" class="text-input" placeholder="Filter guest list by name or table...">
+          </div>
+
+          <ul id="studio-guest-list" class="studio-guest-list" aria-label="Editable guest list"></ul>
+        </section>
+
+        <!-- TAB 3: QR CODE -->
+        <section id="studio-panel-qr" class="studio-pane" data-studio-pane="qr">
+          <div class="control-group">
+            <label for="qr-url-input" class="control-label">QR Target URL</label>
+            <input id="qr-url-input" type="url" class="text-input" spellcheck="false">
+            <span class="control-hint">Automatically points to Pure Guest View using your active concept &amp; palette.</span>
+          </div>
+
+          <div class="qr-actions-row">
+            <button id="download-qr-btn" type="button" class="btn btn-primary btn-sm">Download QR (.svg)</button>
+            <button id="print-sign-btn" type="button" class="btn btn-secondary btn-sm">Print Entrance Sign</button>
+          </div>
+
+          <div class="sign-preview-card" id="qr-sign-preview">
+            <p class="sign-preview-eyebrow">WELCOME TO THE WEDDING OF</p>
+            <h2 class="sign-preview-couple" id="qr-preview-couple">Christy &amp; Erisson</h2>
+            <p class="sign-preview-date" id="qr-preview-date">25 · 11 · 2026</p>
+            <div id="qr-code-container" class="qr-svg-wrap" aria-label="Generated QR Code"></div>
+            <p class="sign-preview-cta">SCAN TO FIND YOUR SEAT</p>
+            <p class="sign-preview-sub">Point your phone camera here &amp; enter your name</p>
+          </div>
+        </section>
+
+        <!-- TAB 4: IDEAS -->
+        <section id="studio-panel-ideas" class="studio-pane" data-studio-pane="ideas">
+          <div class="ideas-cards-list" id="ideas-overview-list"></div>
+
+          <div class="going-live-box">
+            <h3>Going Live for Real Guests</h3>
+            <ul>
+              <li><strong>Free Hosting:</strong> Drop this folder onto Netlify Drop, Cloudflare Pages, or GitHub Pages for an instant HTTPS link.</li>
+              <li><strong>Last-Minute Edits:</strong> Keep guest rows in a Google Sheet (published as CSV) so seat swaps update live without reprinting your QR sign.</li>
+              <li><strong>Spotty Venue Wi-Fi:</strong> Bundle a lightweight offline backup JSON right inside the page (just like this mockup!) and display a friendly fallback desk sign.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Right Preview Stage (Full screen in ?view=guest mode) -->
+    <main class="stage">
+      <div class="phone-frame">
+        <div class="phone-notch" aria-hidden="true">
+          <span class="notch-speaker"></span>
+          <span class="notch-camera"></span>
+        </div>
+        <div id="guest-app" class="phone-screen" data-theme="burgundy"></div>
+      </div>
+
+      <section class="demo-chips-bar" aria-label="Quick Demo Guests">
+        <span class="demo-chips-label">Try quick demo guests:</span>
+        <div class="demo-chips">
+          <button type="button" class="demo-chip" data-demo-guest="Jane Appleseed">Jane Appleseed</button>
+          <button type="button" class="demo-chip" data-demo-guest="Chloé Laurent">Chloé Laurent</button>
+          <button type="button" class="demo-chip" data-demo-guest="Liam O'Connor">Liam O'Connor</button>
+          <button type="button" class="demo-chip" data-demo-guest="Elena Vance">Elena Vance</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Print-Only Entrance Welcome Sign -->
+  <section id="print-sign" class="print-sign" aria-hidden="true">
+    <div class="print-sign-inner">
+      <p class="print-eyebrow">WELCOME TO THE WEDDING OF</p>
+      <h1 id="print-couple-names" class="print-couple">Christy &amp; Erisson</h1>
+      <p id="print-date-venue" class="print-meta">25 · 11 · 2026 · The Glasshouse Conservatory</p>
+      <div class="print-divider"></div>
+      <h2 class="print-heading">FIND YOUR SEAT</h2>
+      <p class="print-sub">Scan the code with your phone camera, type your name, and discover your table.</p>
+      <div id="print-qr-container" class="print-qr-container"></div>
+      <p id="print-url-caption" class="print-url"></p>
+    </div>
+  </section>
+
+  <script src="./vendor/qrcode.js"></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
