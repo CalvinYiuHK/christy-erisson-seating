@@ -6,7 +6,7 @@
   <title>Christy &amp; Erisson — Digital Seating Chart</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -17,7 +17,7 @@
         <div>
           <p class="studio-eyebrow">Interactive Prototype</p>
           <h1 class="studio-title">Seating Chart Studio</h1>
-          <p class="studio-subtitle">Inspired by @peppermintpress · Live mobile preview &amp; 4 guest experiences</p>
+          <p class="studio-subtitle">Styled after Christy &amp; Erisson’s wedding site · 4 guest experiences</p>
         </div>
         <div class="studio-header-actions">
           <a id="pure-guest-link" class="btn btn-secondary btn-sm" href="?view=guest" target="_blank" rel="noopener">Pure Guest View ↗</a>
@@ -29,7 +29,7 @@
       <section class="idea-switcher-section" aria-label="Experience Concepts">
         <div class="section-label-row">
           <span class="section-label">Experience Concept</span>
-          <span id="active-idea-badge" class="badge-pill">Reel Match</span>
+          <span id="active-idea-badge" class="badge-pill">Site Match</span>
         </div>
         <div id="idea-pills" class="idea-pills" role="tablist" aria-label="4 seating plan ideas"></div>
         <p id="active-idea-desc" class="idea-description"></p>
@@ -57,7 +57,7 @@
               <span class="control-hint">Auto-adjusts ink &amp; button contrast</span>
             </div>
             <div class="color-picker-actions">
-              <input id="custom-color-input" type="color" value="#4A1220" aria-label="Custom background color">
+              <input id="custom-color-input" type="color" value="#3D0303" aria-label="Custom background color">
               <button id="reset-color-btn" type="button" class="btn btn-ghost btn-xs">Use Palette Default</button>
             </div>
           </div>
@@ -69,13 +69,13 @@
             </div>
             <div class="control-group">
               <label for="input-date" class="control-label">Wedding Date</label>
-              <input id="input-date" type="text" class="text-input" placeholder="25 · 11 · 2026">
+              <input id="input-date" type="text" class="text-input" placeholder="14 February 2027">
             </div>
           </div>
 
           <div class="control-group">
             <label for="input-venue" class="control-label">Venue Name</label>
-            <input id="input-venue" type="text" class="text-input" placeholder="The Glasshouse Conservatory">
+            <input id="input-venue" type="text" class="text-input" placeholder="The Stables, Bendooley Estate">
           </div>
 
           <div class="control-group">
@@ -150,9 +150,16 @@
           </div>
 
           <div class="sign-preview-card" id="qr-sign-preview">
+            <svg class="sign-doves-svg" viewBox="0 0 120 42" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M56 21c-4-7-11-14-21-15 3 5 3 10-1 14-6-3-14-4-20-1 5 4 10 6 16 7-4 3-9 5-13 6 7 2 16 1 23-3 5-2 10-4 14-5"></path>
+              <path d="M46 21c3-2 7-2 10 0M51 17c1-1 3-1 4 0"></path>
+              <path d="M64 21c4-7 11-14 21-15-3 5-3 10 1 14 6-3 14-4 20-1-5 4-10 6-16 7 4 3 9 5 13 6-7 2-16 1-23-3-5-2-10-4-14-5"></path>
+              <path d="M74 21c-3-2-7-2-10 0M69 17c-1-1-3-1-4 0"></path>
+              <path d="M57 22c1 1.8 3 3 3 3s2-1.2 3-3c.8-1.4-.2-3-1.8-3-.7 0-1.1.4-1.2.9-.1-.5-.5-.9-1.2-.9-1.6 0-2.6 1.6-1.8 3z"></path>
+            </svg>
             <p class="sign-preview-eyebrow">WELCOME TO THE WEDDING OF</p>
             <h2 class="sign-preview-couple" id="qr-preview-couple">Christy &amp; Erisson</h2>
-            <p class="sign-preview-date" id="qr-preview-date">25 · 11 · 2026</p>
+            <p class="sign-preview-date" id="qr-preview-date">14 FEBRUARY 2027</p>
             <div id="qr-code-container" class="qr-svg-wrap" aria-label="Generated QR Code"></div>
             <p class="sign-preview-cta">SCAN TO FIND YOUR SEAT</p>
             <p class="sign-preview-sub">Point your phone camera here &amp; enter your name</p>
@@ -166,9 +173,9 @@
           <div class="going-live-box">
             <h3>Going Live for Real Guests</h3>
             <ul>
-              <li><strong>Free Hosting:</strong> Drop this folder onto Netlify Drop, Cloudflare Pages, or GitHub Pages for an instant HTTPS link.</li>
+              <li><strong>Free Hosting:</strong> Hosted live on GitHub Pages with instant HTTPS — zero hosting fees.</li>
               <li><strong>Last-Minute Edits:</strong> Keep guest rows in a Google Sheet (published as CSV) so seat swaps update live without reprinting your QR sign.</li>
-              <li><strong>Spotty Venue Wi-Fi:</strong> Bundle a lightweight offline backup JSON right inside the page (just like this mockup!) and display a friendly fallback desk sign.</li>
+              <li><strong>Spotty Venue Wi-Fi:</strong> Bundle a lightweight offline backup JSON right inside the page (just like this mockup!) for Bendooley Estate reception.</li>
             </ul>
           </div>
         </section>
@@ -182,7 +189,7 @@
           <span class="notch-speaker"></span>
           <span class="notch-camera"></span>
         </div>
-        <div id="guest-app" class="phone-screen" data-theme="burgundy"></div>
+        <div id="guest-app" class="phone-screen" data-theme="oxblood"></div>
       </div>
 
       <section class="demo-chips-bar" aria-label="Quick Demo Guests">
@@ -200,9 +207,16 @@
   <!-- Print-Only Entrance Welcome Sign -->
   <section id="print-sign" class="print-sign" aria-hidden="true">
     <div class="print-sign-inner">
+      <svg class="sign-doves-svg print-doves-svg" viewBox="0 0 120 42" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M56 21c-4-7-11-14-21-15 3 5 3 10-1 14-6-3-14-4-20-1 5 4 10 6 16 7-4 3-9 5-13 6 7 2 16 1 23-3 5-2 10-4 14-5"></path>
+        <path d="M46 21c3-2 7-2 10 0M51 17c1-1 3-1 4 0"></path>
+        <path d="M64 21c4-7 11-14 21-15-3 5-3 10 1 14 6-3 14-4 20-1-5 4-10 6-16 7 4 3 9 5 13 6-7 2-16 1-23-3-5-2-10-4-14-5"></path>
+        <path d="M74 21c-3-2-7-2-10 0M69 17c-1-1-3-1-4 0"></path>
+        <path d="M57 22c1 1.8 3 3 3 3s2-1.2 3-3c.8-1.4-.2-3-1.8-3-.7 0-1.1.4-1.2.9-.1-.5-.5-.9-1.2-.9-1.6 0-2.6 1.6-1.8 3z"></path>
+      </svg>
       <p class="print-eyebrow">WELCOME TO THE WEDDING OF</p>
       <h1 id="print-couple-names" class="print-couple">Christy &amp; Erisson</h1>
-      <p id="print-date-venue" class="print-meta">25 · 11 · 2026 · The Glasshouse Conservatory</p>
+      <p id="print-date-venue" class="print-meta">14 FEBRUARY 2027 · THE STABLES, BENDOOLEY ESTATE</p>
       <div class="print-divider"></div>
       <h2 class="print-heading">FIND YOUR SEAT</h2>
       <p class="print-sub">Scan the code with your phone camera, type your name, and discover your table.</p>

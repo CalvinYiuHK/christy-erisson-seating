@@ -2,7 +2,7 @@
   'use strict';
 
   const DATA = window.SEATING_DATA;
-  const STORAGE_KEY = 'wedding_seating_mockup_v2';
+  const STORAGE_KEY = 'wedding_seating_mockup_v3';
 
   const els = {
     pureGuestLink: document.getElementById('pure-guest-link'),
@@ -71,15 +71,26 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
-  function deriveMonogram(coupleNames) {
+  function deriveInitials(coupleNames) {
     const parts = String(coupleNames || '')
       .split(/&|and|\+/i)
       .map(function (s) { return s.trim(); })
       .filter(Boolean);
     if (parts.length >= 2) {
-      return (parts[0][0] + '&' + parts[1][0]).toUpperCase();
+      return {
+        first: parts[0][0].toUpperCase(),
+        second: parts[1][0].toUpperCase()
+      };
     }
-    return DATA.DEFAULT_EVENT.monogram;
+    return { first: 'C', second: 'E' };
+  }
+
+  function deriveMonogram(coupleNames) {
+    if (normalizeName(coupleNames) === 'christy erisson') {
+      return 'EC';
+    }
+    const init = deriveInitials(coupleNames);
+    return init.first + init.second;
   }
 
   function tableDisplayLabel(tableVal) {
@@ -97,6 +108,114 @@
   }
 
   /* =========================================================
+     HAND-DRAWN & STATIONERY SVG ILLUSTRATIONS
+     ========================================================= */
+  function getDovesSvg() {
+    return (
+      '<svg class="card-doves-svg" viewBox="0 0 120 42" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M56 21c-4-7-11-14-21-15 3 5 3 10-1 14-6-3-14-4-20-1 5 4 10 6 16 7-4 3-9 5-13 6 7 2 16 1 23-3 5-2 10-4 14-5"></path>' +
+        '<path d="M46 21c3-2 7-2 10 0M51 17c1-1 3-1 4 0"></path>' +
+        '<path d="M64 21c4-7 11-14 21-15-3 5-3 10 1 14 6-3 14-4 20-1-5 4-10 6-16 7 4 3 9 5 13 6-7 2-16 1-23-3-5-2-10-4-14-5"></path>' +
+        '<path d="M74 21c-3-2-7-2-10 0M69 17c-1-1-3-1-4 0"></path>' +
+        '<path d="M57 22c1 1.8 3 3 3 3s2-1.2 3-3c.8-1.4-.2-3-1.8-3-.7 0-1.1.4-1.2.9-.1-.5-.5-.9-1.2-.9-1.6 0-2.6 1.6-1.8 3z"></path>' +
+      '</svg>'
+    );
+  }
+
+  function getMonogramSvg(coupleNames) {
+    const isCE = normalizeName(coupleNames) === 'christy erisson';
+    const init = deriveInitials(coupleNames);
+    const topChar = isCE ? 'E' : init.first;
+    const bottomChar = isCE ? 'C' : init.second;
+    return (
+      '<svg class="envelope-monogram" viewBox="0 0 80 86" aria-hidden="true">' +
+        '<text x="34" y="42" text-anchor="middle" fill="currentColor" font-family="\'Pinyon Script\', cursive" font-size="38">' + esc(topChar) + '</text>' +
+        '<text x="48" y="72" text-anchor="middle" fill="currentColor" font-family="\'Pinyon Script\', cursive" font-size="38">' + esc(bottomChar) + '</text>' +
+      '</svg>'
+    );
+  }
+
+  function getLaceEnvelopeLinesSvg() {
+    return (
+      '<svg class="lace-envelope-lines" viewBox="0 0 340 220" preserveAspectRatio="none" aria-hidden="true">' +
+        '<path d="M0 198 L138 110 M340 198 L202 110" stroke="rgba(70,0,0,0.12)" stroke-width="1" fill="none"></path>' +
+        '<path d="M0 0 L170 132 L340 0" stroke="rgba(70,0,0,0.16)" stroke-width="1.2" fill="rgba(255,255,255,0.22)"></path>' +
+        '<path d="M4 3 C18 22, 34 34, 52 46 C70 58, 86 72, 104 86 C122 100, 142 116, 170 134 C198 116, 218 100, 236 86 C254 72, 270 58, 288 46 C306 34, 322 22, 336 3" ' +
+          'fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="7" stroke-dasharray="1 10" stroke-linecap="round"></path>' +
+        '<path d="M10 8 L170 136 L330 8" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2.5" stroke-dasharray="3 6"></path>' +
+      '</svg>'
+    );
+  }
+
+  function getCallaLilySvg() {
+    return (
+      '<svg class="calla-lily-svg" viewBox="0 0 110 110" fill="none" aria-hidden="true">' +
+        '<path d="M18 96 C38 78, 56 58, 72 34" stroke="#6E7F5D" stroke-width="2.4" stroke-linecap="round"></path>' +
+        '<path d="M24 102 C48 86, 66 74, 82 62" stroke="#7E8F6C" stroke-width="2" stroke-linecap="round"></path>' +
+        '<path d="M72 36 C64 20, 76 6, 90 12 C96 15, 92 34, 72 38 Z" fill="#FCFBF8" stroke="#DFDBD0" stroke-width="1.2"></path>' +
+        '<path d="M75 30 C80 21, 84 16, 87 13" stroke="#E2CA6A" stroke-width="2.2" stroke-linecap="round"></path>' +
+        '<path d="M80 62 C78 48, 92 42, 99 51 C103 56, 95 69, 80 65 Z" fill="#FAF8F4" stroke="#DFDBD0" stroke-width="1.2"></path>' +
+        '<path d="M83 59 C88 54, 92 52, 94 51" stroke="#E2CA6A" stroke-width="1.8" stroke-linecap="round"></path>' +
+      '</svg>'
+    );
+  }
+
+  function getTimelineIconSvg(iconName) {
+    const icons = {
+      chapel:
+        '<path d="M32 9v8M28 13h8"></path>' +
+        '<path d="M26 24l6-7 6 7v7H26z"></path>' +
+        '<path d="M14 34l18-10 18 10v20H14z"></path>' +
+        '<path d="M28 54V42a4 4 0 0 1 8 0v12"></path>' +
+        '<path d="M20 40v5M44 40v5M10 54h44"></path>',
+      rings:
+        '<path d="M17 31c0-9 7-15 15-15s15 6 15 15l-15 19-15-19z"></path>' +
+        '<path d="M19 31h26M22 21c2-4 18-4 20 0"></path>' +
+        '<circle cx="28" cy="30" r="6"></circle>' +
+        '<circle cx="37" cy="31" r="6"></circle>',
+      champagne:
+        '<path d="M25 14h14l-2 9a5 5 0 0 1-10 0l-2-9zM32 28v7M27 35h10"></path>' +
+        '<path d="M17 35h14l-2 9a5 5 0 0 1-10 0l-2-9zM24 49v6M19 55h10"></path>' +
+        '<path d="M33 35h14l-2 9a5 5 0 0 1-10 0l-2-9zM40 49v6M35 55h10"></path>' +
+        '<path d="M12 55h40"></path>',
+      camera:
+        '<rect x="13" y="23" width="38" height="26" rx="4"></rect>' +
+        '<path d="M24 23l3-6h10l3 6"></path>' +
+        '<circle cx="32" cy="36" r="8"></circle>' +
+        '<circle cx="32" cy="36" r="3.5"></circle>' +
+        '<path d="M43 29h2M18 16l2 2M46 15l-2 2"></path>',
+      dinner:
+        '<path d="M14 26h36M16 26l-2 24M48 26l2 24M24 26l-1 24M40 26l1 24"></path>' +
+        '<ellipse cx="26" cy="23" rx="5" ry="2.5"></ellipse>' +
+        '<ellipse cx="38" cy="23" rx="5" ry="2.5"></ellipse>' +
+        '<path d="M32 26V14M29 14h6M32 10v2"></path>',
+      cake:
+        '<path d="M18 39c0-5 7-8 14-8s14 3 14 8v11c0 4-6 7-14 7s-14-3-14-7V39z"></path>' +
+        '<path d="M23 32v-7c0-4 4-6 9-6s9 2 9 6v7"></path>' +
+        '<path d="M18 42c3 3 6 3 9 0s6-3 10 0 6 3 9 0"></path>' +
+        '<path d="M32 19c1.2-2.2 3-3.4 3-5a3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 1.6 1.8 2.8 3 5z"></path>',
+      disco:
+        '<path d="M32 9v8"></path>' +
+        '<circle cx="32" cy="36" r="17"></circle>' +
+        '<ellipse cx="32" cy="36" rx="9" ry="17"></ellipse>' +
+        '<path d="M15 36h34M18 27h28M18 45h28"></path>' +
+        '<path d="M11 19l2 2M53 19l-2 2M11 49l2-2M53 49l-2-2"></path>',
+      car:
+        '<path d="M14 39l4-11h24l6 11"></path>' +
+        '<rect x="10" y="39" width="44" height="10" rx="3"></rect>' +
+        '<circle cx="20" cy="50" r="5"></circle>' +
+        '<circle cx="44" cy="50" r="5"></circle>' +
+        '<path d="M27 24c-3-4-7-3-7 1s4 3 7 1c3 2 7 3 7-1s-4-5-7-1z"></path>'
+    };
+    const path = icons[iconName] || icons.rings;
+    return (
+      '<svg class="timeline-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        path +
+      '</svg>'
+    );
+  }
+
+  /* =========================================================
      STATE & PERSISTENCE
      ========================================================= */
   function createDefaultState() {
@@ -104,7 +223,7 @@
       event: clone(DATA.DEFAULT_EVENT),
       guests: clone(DATA.DEFAULT_GUESTS),
       idea: 'classic',
-      theme: 'burgundy',
+      theme: 'oxblood',
       customColor: null,
       options: {
         showTablemates: true,
@@ -308,7 +427,7 @@
      ========================================================= */
   function hexToRgb(hex) {
     const clean = String(hex || '').replace('#', '');
-    if (clean.length !== 6) return { r: 74, g: 18, b: 32 };
+    if (clean.length !== 6) return { r: 61, g: 3, b: 3 };
     return {
       r: parseInt(clean.slice(0, 2), 16),
       g: parseInt(clean.slice(2, 4), 16),
@@ -334,9 +453,8 @@
       '--bg-elevated',
       '--ink',
       '--ink-muted',
+      '--ink-soft',
       '--border',
-      '--btn-bg',
-      '--btn-ink',
       '--card-surface'
     ];
 
@@ -345,12 +463,11 @@
       const isLight = lum > 0.38;
       appEl.style.setProperty('--bg', state.customColor);
       appEl.style.setProperty('--bg-elevated', isLight ? 'rgba(24, 21, 18, 0.05)' : 'rgba(255, 255, 255, 0.08)');
-      appEl.style.setProperty('--ink', isLight ? '#1D1917' : '#FBF9F5');
-      appEl.style.setProperty('--ink-muted', isLight ? 'rgba(29, 25, 23, 0.72)' : 'rgba(251, 249, 245, 0.78)');
-      appEl.style.setProperty('--border', isLight ? 'rgba(29, 25, 23, 0.34)' : 'rgba(251, 249, 245, 0.42)');
-      appEl.style.setProperty('--btn-bg', isLight ? '#1D1917' : '#FBF9F5');
-      appEl.style.setProperty('--btn-ink', isLight ? '#FBF9F5' : '#1D1917');
-      appEl.style.setProperty('--card-surface', isLight ? 'rgba(255, 255, 255, 0.68)' : 'rgba(255, 255, 255, 0.08)');
+      appEl.style.setProperty('--ink', isLight ? '#2B1515' : '#FEFDFA');
+      appEl.style.setProperty('--ink-muted', isLight ? 'rgba(43, 21, 21, 0.76)' : '#FAE5D5');
+      appEl.style.setProperty('--ink-soft', isLight ? 'rgba(43, 21, 21, 0.6)' : 'rgba(250, 229, 213, 0.68)');
+      appEl.style.setProperty('--border', isLight ? 'rgba(43, 21, 21, 0.34)' : 'rgba(254, 253, 250, 0.45)');
+      appEl.style.setProperty('--card-surface', isLight ? 'rgba(255, 255, 255, 0.65)' : 'rgba(255, 255, 255, 0.07)');
     } else {
       inlineProps.forEach(function (prop) {
         appEl.style.removeProperty(prop);
@@ -376,12 +493,27 @@
     });
   }
 
+  function formatCoupleHeading(coupleNames, compact) {
+    const raw = String(coupleNames || '').trim();
+    if (!compact && raw.indexOf('&') !== -1) {
+      const idx = raw.indexOf('&');
+      const left = raw.slice(0, idx + 1).trim();
+      const right = raw.slice(idx + 1).trim();
+      if (left && right) {
+        return esc(left) + '<br>' + esc(right);
+      }
+    }
+    return esc(raw);
+  }
+
   function renderHeader(compact) {
+    const dateUpper = String(state.event.dateDisplay || '').toUpperCase();
+    const locUpper = state.event.locationShort ? ' · ' + String(state.event.locationShort).toUpperCase() : '';
     return (
       '<header class="stationery-header' + (compact ? ' compact' : '') + '">' +
         '<p class="micro-kicker">Welcome to the wedding of</p>' +
-        '<h2 class="couple-heading">' + esc(state.event.coupleNames) + '</h2>' +
-        '<p class="date-line">' + esc(state.event.dateDisplay) + '</p>' +
+        '<h2 class="couple-heading">' + formatCoupleHeading(state.event.coupleNames, compact) + '</h2>' +
+        '<p class="date-line">' + esc(dateUpper + locUpper) + '</p>' +
         (compact ? '<p class="venue-line">' + esc(state.event.venue) + '</p>' : '') +
       '</header>'
     );
@@ -427,29 +559,32 @@
       feedbackHtml =
         '<div class="feedback-card">' +
           '<p class="feedback-title">We couldn’t find that name</p>' +
-          '<p class="feedback-body">Try entering just your first or last name, or check with our welcome host at the entrance.</p>' +
+          '<p class="feedback-body">Try entering just your first or last name, or check with our courtyard welcome host.</p>' +
         '</div>';
     }
 
     return (
-      '<form id="guest-lookup-form" class="lookup-section" autocomplete="off">' +
-        '<div class="lookup-prompts">' +
-          '<p class="lookup-title">Find Your Seat</p>' +
-          '<p class="lookup-subtitle">Enter your first and last name to find your table</p>' +
-        '</div>' +
-        '<div class="search-field-wrap">' +
-          '<div class="search-box">' +
-            '<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' +
-              '<circle cx="11" cy="11" r="7"></circle>' +
-              '<path d="M20 20l-3.5-3.5"></path>' +
-            '</svg>' +
-            '<input id="guest-search-input" class="guest-search-input" type="text" value="' + esc(transientSearch.query) + '" placeholder="JANE APPLESEED" aria-label="Enter your first and last name">' +
+      '<div class="paper-card">' +
+        getDovesSvg() +
+        '<form id="guest-lookup-form" class="lookup-section" autocomplete="off">' +
+          '<div class="lookup-prompts">' +
+            '<p class="lookup-title">Find Your Seat</p>' +
+            '<p class="lookup-subtitle">Enter your first and last name to find your table</p>' +
           '</div>' +
-          '<ul id="guest-autocomplete" class="autocomplete-list" hidden></ul>' +
-        '</div>' +
-        '<button type="submit" class="cta-btn">Find My Table</button>' +
-        feedbackHtml +
-      '</form>'
+          '<div class="search-field-wrap">' +
+            '<div class="search-box">' +
+              '<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' +
+                '<circle cx="11" cy="11" r="7"></circle>' +
+                '<path d="M20 20l-3.5-3.5"></path>' +
+              '</svg>' +
+              '<input id="guest-search-input" class="guest-search-input" type="text" value="' + esc(transientSearch.query) + '" placeholder="JANE APPLESEED" aria-label="Enter your first and last name">' +
+            '</div>' +
+            '<ul id="guest-autocomplete" class="autocomplete-list" hidden></ul>' +
+          '</div>' +
+          '<button type="submit" class="cta-btn">Find My Table</button>' +
+          feedbackHtml +
+        '</form>' +
+      '</div>'
     );
   }
 
@@ -470,11 +605,12 @@
     );
   }
 
-  function renderClassicResult(guest) {
+  function renderClassicResult(guest, omitBackLink) {
     const tLabel = tableDisplayLabel(guest.table);
     const tTheme = guest.tableName || tableThemeName(guest.table);
     return (
-      '<div class="seat-reveal-card">' +
+      '<div class="paper-card seat-reveal-card">' +
+        getDovesSvg() +
         '<p class="seat-welcome-tag">Welcome</p>' +
         '<h3 class="seat-guest-name">' + esc(guest.name) + '</h3>' +
         '<div class="ornamental-rule"></div>' +
@@ -482,8 +618,10 @@
         (tTheme ? '<p class="seat-table-theme">“' + esc(tTheme) + '”</p>' : '') +
         (state.options.showMeal && guest.meal ? '<span class="meal-pill">Menu: ' + esc(guest.meal) + '</span>' : '') +
         renderTablematesBlock(guest.table, guest.id) +
-        '<button type="button" class="outline-btn" data-clear-guest>Look Up Another Guest</button>' +
-      '</div>'
+      '</div>' +
+      (omitBackLink
+        ? '<button type="button" class="back-link-btn" data-clear-guest>&lt; Look Up Another Guest</button>'
+        : '<button type="button" class="back-link-btn" data-clear-guest>&lt; Look Up Another Guest</button>')
     );
   }
 
@@ -535,15 +673,16 @@
           ? '<div class="floorplan-notice">Assigned to <strong>' + esc(tableDisplayLabel(guest.table)) + '</strong> (custom table outside main floor layout 1–8).</div>'
           : '') +
         '<div class="floorplan-svg-wrap">' +
-          '<svg class="venue-svg" viewBox="0 0 340 380" role="img" aria-label="Venue seating floor plan">' +
-            '<rect class="venue-outline" x="14" y="14" width="312" height="352" rx="12"></rect>' +
-            '<rect class="venue-zone" x="115" y="152" width="110" height="84" rx="8"></rect>' +
+          '<svg class="venue-svg" viewBox="0 0 340 380" role="img" aria-label="The Stables Bendooley Estate seating floor plan">' +
+            '<rect class="venue-outline" x="14" y="14" width="312" height="352" rx="8"></rect>' +
+            '<text class="venue-zone-label" x="170" y="27">THE STABLES · BENDOOLEY ESTATE</text>' +
+            '<rect class="venue-zone" x="115" y="152" width="110" height="84" rx="6"></rect>' +
             '<text class="venue-zone-label" x="170" y="191">DANCE</text>' +
             '<text class="venue-zone-label" x="170" y="205">FLOOR</text>' +
-            '<rect class="venue-zone" x="24" y="330" width="66" height="24" rx="4"></rect>' +
-            '<text class="venue-zone-label" x="57" y="345">BAR</text>' +
-            '<line class="venue-outline" x1="132" y1="366" x2="208" y2="366" stroke-width="3"></line>' +
-            '<text class="venue-zone-label" x="170" y="358">ENTRANCE</text>' +
+            '<rect class="venue-zone" x="24" y="330" width="62" height="24" rx="3"></rect>' +
+            '<text class="venue-zone-label" x="55" y="345">BAR</text>' +
+            '<line class="venue-outline" x1="120" y1="366" x2="220" y2="366" stroke-width="3"></line>' +
+            '<text class="venue-zone-label" x="170" y="357">COURTYARD ENTRANCE</text>' +
             mapMarkup +
           '</svg>' +
         '</div>' +
@@ -557,8 +696,8 @@
               '</div>'
             : '<span class="control-hint">Tap any table on the map to preview guests.</span>') +
         '</div>' +
-        '<button type="button" class="outline-btn" data-clear-guest>Look Up Another Guest</button>' +
-      '</div>'
+      '</div>' +
+      '<button type="button" class="back-link-btn" data-clear-guest>&lt; Look Up Another Guest</button>'
     );
   }
 
@@ -567,29 +706,42 @@
     const tLabel = tableDisplayLabel(guest.table);
     const tTheme = guest.tableName || tableThemeName(guest.table);
 
+    if (!state.envelopeOpened) {
+      return (
+        '<div class="envelope-stage">' +
+          '<div id="lace-envelope-trigger" class="lace-envelope" role="button" tabindex="0" aria-label="Click envelope to open your seating card">' +
+            getLaceEnvelopeLinesSvg() +
+            '<div class="lace-flap-wrap">' +
+              getMonogramSvg(state.event.coupleNames) +
+              '<div class="envelope-addressed-to">' +
+                '<p class="envelope-addressed-label">For</p>' +
+                '<p class="envelope-addressed-name">' + esc(guest.name) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<button id="wax-seal-btn" type="button" class="wax-seal-btn" aria-label="Open silver wax seal">' + esc(monogram) + '</button>' +
+            getCallaLilySvg() +
+          '</div>' +
+          '<p class="wax-seal-hint">Click Envelope to Open</p>' +
+          '<button type="button" class="back-link-btn" data-clear-guest>&lt; Look Up Another Guest</button>' +
+        '</div>'
+      );
+    }
+
     return (
       '<div class="envelope-stage">' +
-        '<div class="envelope-card' + (state.envelopeOpened ? ' is-opened' : '') + '">' +
-          '<div class="envelope-flap-top"></div>' +
-          '<div class="envelope-addressed-to">' +
-            '<p class="seat-welcome-tag">Personal Place Card For</p>' +
-            '<p class="envelope-addressed-name">' + esc(guest.name) + '</p>' +
-          '</div>' +
-          (!state.envelopeOpened
-            ? '<button id="wax-seal-btn" type="button" class="wax-seal-btn" aria-label="Break wax seal to open your seating card">' + esc(monogram) + '</button>' +
-              '<p class="wax-seal-hint">Tap the wax seal to open</p>'
-            : '<div class="keepsake-letter">' +
-                '<p class="seat-welcome-tag">You Are Seated At</p>' +
-                '<p class="seat-table-number">' + esc(tLabel) + '</p>' +
-                (tTheme ? '<p class="seat-table-theme">“' + esc(tTheme) + '”</p>' : '') +
-                '<div class="ornamental-rule"></div>' +
-                '<p class="keepsake-note">“' + esc(guest.note) + '”</p>' +
-                '<p class="keepsake-signoff">With love, ' + esc(state.event.coupleNames) + '</p>' +
-                (state.options.showMeal && guest.meal ? '<span class="meal-pill">Menu: ' + esc(guest.meal) + '</span>' : '') +
-                renderTablematesBlock(guest.table, guest.id) +
-              '</div>') +
+        '<div class="paper-card keepsake-letter">' +
+          getDovesSvg() +
+          '<p class="seat-welcome-tag">You Are Seated At</p>' +
+          '<p class="seat-table-number">' + esc(tLabel) + '</p>' +
+          (tTheme ? '<p class="seat-table-theme">“' + esc(tTheme) + '”</p>' : '') +
+          '<div class="ornamental-rule"></div>' +
+          '<p class="keepsake-note">“' + esc(guest.note) + '”</p>' +
+          '<p class="keepsake-signoff">With love</p>' +
+          '<p class="keepsake-script-sig">' + esc(state.event.coupleNames) + '</p>' +
+          (state.options.showMeal && guest.meal ? '<span class="meal-pill">Menu: ' + esc(guest.meal) + '</span>' : '') +
+          renderTablematesBlock(guest.table, guest.id) +
         '</div>' +
-        '<button type="button" class="outline-btn" data-clear-guest>Look Up Another Guest</button>' +
+        '<button type="button" class="back-link-btn" data-clear-guest>&lt; Look Up Another Guest</button>' +
       '</div>'
     );
   }
@@ -597,9 +749,9 @@
   function renderConciergeView(guest) {
     const tabs = [
       { id: 'seat', label: 'My Seat' },
-      { id: 'schedule', label: 'Schedule' },
-      { id: 'menu', label: 'Menu' },
-      { id: 'photos', label: 'Photos' }
+      { id: 'schedule', label: 'Timeline' },
+      { id: 'details', label: 'Details' },
+      { id: 'menu', label: 'Menu' }
     ];
 
     const navHtml =
@@ -623,25 +775,55 @@
     } else if (state.conciergeTab === 'schedule') {
       bodyHtml =
         '<div class="concierge-panel">' +
-          '<h3 class="concierge-heading">Evening Timeline</h3>' +
-          '<ul class="timeline-list">' +
+          '<h3 class="concierge-script-heading">Our Timeline</h3>' +
+          '<div class="timeline-grid">' +
             DATA.SCHEDULE.map(function (item) {
               return (
-                '<li class="timeline-item">' +
+                '<div class="timeline-cell">' +
+                  getTimelineIconSvg(item.icon) +
                   '<span class="timeline-time">' + esc(item.time) + '</span>' +
-                  '<div>' +
-                    '<p class="timeline-title">' + esc(item.title) + '</p>' +
-                    '<p class="timeline-detail">' + esc(item.detail) + '</p>' +
-                  '</div>' +
-                '</li>'
+                  '<p class="timeline-title">' + esc(item.title) + '</p>' +
+                '</div>'
               );
             }).join('') +
-          '</ul>' +
+          '</div>' +
         '</div>';
-    } else if (state.conciergeTab === 'menu') {
+    } else if (state.conciergeTab === 'details') {
+      const d = DATA.DETAILS;
       bodyHtml =
         '<div class="concierge-panel">' +
-          '<h3 class="concierge-heading">Dinner &amp; Bar</h3>' +
+          '<h3 class="concierge-script-heading">The Details</h3>' +
+          '<div class="details-stack">' +
+            '<div class="detail-block">' +
+              '<p class="detail-kicker">Ceremony</p>' +
+              '<p class="detail-lead">' + esc(d.ceremony) + '</p>' +
+              '<p class="detail-copy">' + esc(d.address) + '</p>' +
+              '<p class="detail-italic">' + esc(d.arrivalNote) + '</p>' +
+            '</div>' +
+            '<div class="detail-block">' +
+              '<p class="detail-kicker">Reception</p>' +
+              '<p class="detail-lead">' + esc(d.reception) + '</p>' +
+            '</div>' +
+            '<div class="detail-block">' +
+              '<p class="detail-kicker">Dresscode</p>' +
+              '<p class="detail-copy">' + esc(d.dresscode) + '</p>' +
+            '</div>' +
+            '<div class="detail-block">' +
+              '<p class="detail-kicker">Directions &amp; Children</p>' +
+              '<p class="detail-copy">' + esc(d.directions) + '</p>' +
+              '<p class="detail-copy">' + esc(d.children) + '</p>' +
+            '</div>' +
+            '<div class="detail-block">' +
+              '<p class="detail-kicker">Gifts</p>' +
+              '<p class="detail-copy">' + esc(d.gifts) + '</p>' +
+            '</div>' +
+            '<a class="outline-rect-btn" href="' + esc(state.event.websiteUrl || 'https://ec140227.my.canva.site/') + '" target="_blank" rel="noopener">Visit Wedding Site</a>' +
+          '</div>' +
+        '</div>';
+    } else {
+      bodyHtml =
+        '<div class="concierge-panel">' +
+          '<h3 class="concierge-script-heading">Dinner &amp; Bar</h3>' +
           DATA.MENU.map(function (course) {
             return (
               '<div class="menu-course">' +
@@ -657,14 +839,6 @@
               '</div>'
             );
           }).join('') +
-        '</div>';
-    } else {
-      bodyHtml =
-        '<div class="concierge-panel photos-card">' +
-          '<h3 class="concierge-heading">Share Your Snaps</h3>' +
-          '<p>Snap candid moments throughout the evening and drop them straight into our shared guest camera roll — no app download needed.</p>' +
-          '<a class="cta-btn" href="' + esc(state.event.photoAlbumUrl) + '" target="_blank" rel="noopener">Open Shared Album ↗</a>' +
-          '<p class="control-hint">Tag: #' + esc(state.event.coupleNames.replace(/[^a-zA-Z]/g, '')) + '2026</p>' +
         '</div>';
     }
 
@@ -695,7 +869,7 @@
           renderHeader(compactHeader) +
           mainContent +
         '</div>' +
-        '<footer class="guest-footer">' + esc(state.event.venue) + ' · Digital Seating Chart</footer>' +
+        '<footer class="guest-footer">' + esc(state.event.venue) + '</footer>' +
       '</div>';
 
     wireGuestAppEvents();
@@ -812,12 +986,24 @@
       });
     });
 
+    const envelopeTrigger = document.getElementById('lace-envelope-trigger');
     const waxSealBtn = document.getElementById('wax-seal-btn');
+    const openEnvelopeHandler = function (e) {
+      if (e) e.stopPropagation();
+      state.envelopeOpened = true;
+      saveState();
+      renderGuestApp();
+    };
     if (waxSealBtn) {
-      waxSealBtn.addEventListener('click', function () {
-        state.envelopeOpened = true;
-        saveState();
-        renderGuestApp();
+      waxSealBtn.addEventListener('click', openEnvelopeHandler);
+    }
+    if (envelopeTrigger) {
+      envelopeTrigger.addEventListener('click', openEnvelopeHandler);
+      envelopeTrigger.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openEnvelopeHandler();
+        }
       });
     }
 
@@ -886,10 +1072,10 @@
     const url = getActiveQrUrl();
     const themeMeta = getActiveThemeMeta();
     let darkColor = themeMeta.qrDark;
-    const lightColor = themeMeta.qrLight || '#FBF8F4';
+    const lightColor = themeMeta.qrLight || '#F4F0E8';
 
     if (state.customColor) {
-      darkColor = relativeLuminance(state.customColor) < 0.25 ? state.customColor : '#1E1C1A';
+      darkColor = relativeLuminance(state.customColor) < 0.25 ? state.customColor : '#3D0303';
     }
 
     lastGeneratedQrSvg = buildQrSvg(url, darkColor, lightColor);
@@ -898,11 +1084,13 @@
       els.qrUrlInput.value = url;
     }
     if (els.qrPreviewCouple) els.qrPreviewCouple.textContent = state.event.coupleNames;
-    if (els.qrPreviewDate) els.qrPreviewDate.textContent = state.event.dateDisplay;
+    if (els.qrPreviewDate) els.qrPreviewDate.textContent = String(state.event.dateDisplay || '').toUpperCase();
     if (els.qrCodeContainer) els.qrCodeContainer.innerHTML = lastGeneratedQrSvg;
 
     if (els.printCoupleNames) els.printCoupleNames.textContent = state.event.coupleNames;
-    if (els.printDateVenue) els.printDateVenue.textContent = state.event.dateDisplay + ' · ' + state.event.venue;
+    if (els.printDateVenue) {
+      els.printDateVenue.textContent = (String(state.event.dateDisplay || '') + ' · ' + String(state.event.venue || '')).toUpperCase();
+    }
     if (els.printQrContainer) els.printQrContainer.innerHTML = lastGeneratedQrSvg;
     if (els.printUrlCaption) els.printUrlCaption.textContent = url;
 
@@ -1054,7 +1242,7 @@
       }
       if (!name) return;
       const meal = cols[2] || 'Chef’s Selection';
-      const note = cols[3] || 'We are so thrilled to celebrate with you tonight!';
+      const note = cols[3] || 'We are so thrilled to celebrate with you at Bendooley Estate!';
       imported.push({
         id: 'csv-' + Date.now() + '-' + idx,
         name: name,
@@ -1211,7 +1399,7 @@
           table: table,
           tableName: tableThemeName(table),
           meal: els.addGuestMeal.value.trim() || 'Chef’s Selection',
-          note: els.addGuestNote.value.trim() || 'We are so excited to celebrate tonight with you!'
+          note: els.addGuestNote.value.trim() || 'We are so excited to celebrate with you at Bendooley Estate!'
         });
         els.addGuestName.value = '';
         els.addGuestMeal.value = '';
@@ -1288,7 +1476,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'wedding-seating-qr.svg';
+        a.download = 'christy-erisson-seating-qr.svg';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
