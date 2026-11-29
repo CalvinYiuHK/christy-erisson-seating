@@ -1,10 +1,17 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Christy & Erisson — 3D Digital Seating Chart',
+  title: 'Christy & Erisson — Digital Seating Chart',
   description:
-    'Interactive 3D Eagle-Eye seating chart for Christy & Erisson at The Stables, Bendooley Estate (14 February 2027).'
+    'Find your table and seat at Christy & Erisson’s wedding at The Stables, Bendooley Estate (14 February 2027).'
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#3D0303'
 };
 
 export default function RootLayout({

@@ -6,6 +6,7 @@ import { TimelineIconSvg } from '@/components/Illustrations';
 
 interface NextEventCountdownProps {
   simulatedWeddingTime?: string | null;
+  compact?: boolean;
 }
 
 function splitDuration(ms: number): {
@@ -27,7 +28,8 @@ function pad2(n: number): string {
 }
 
 export default function NextEventCountdown({
-  simulatedWeddingTime = null
+  simulatedWeddingTime = null,
+  compact = false
 }: NextEventCountdownProps) {
   const [mounted, setMounted] = useState(false);
   const [tickOffsetSec, setTickOffsetSec] = useState(0);
@@ -47,7 +49,15 @@ export default function NextEventCountdown({
   }, [simulatedWeddingTime]);
 
   if (!mounted) {
-    return (
+    return compact ? (
+      <div className="countdown-strip" aria-live="polite">
+        <div className="cd-strip-left">
+          <span className="cd-strip-kicker">Up Next · 14 Feb 2027</span>
+          <strong className="cd-strip-title">Arrival Time · 3:30 PM</strong>
+        </div>
+        <span className="cd-strip-timer">--:--:--</span>
+      </div>
+    ) : (
       <div className="countdown-card" aria-live="polite">
         <div className="countdown-top">
           <span className="countdown-kicker">Next on the Rundown · 14 Feb 2027</span>
@@ -68,7 +78,14 @@ export default function NextEventCountdown({
   const status = getRundownStatus(effectiveNow);
 
   if (status.phase === 'after-day') {
-    return (
+    return compact ? (
+      <div className="countdown-strip" aria-live="polite">
+        <div className="cd-strip-left">
+          <span className="cd-strip-kicker">14 February 2027</span>
+          <strong className="cd-strip-title">Thank you for celebrating with us!</strong>
+        </div>
+      </div>
+    ) : (
       <div className="countdown-card is-complete" aria-live="polite">
         <span className="countdown-kicker">14 February 2027 · Bendooley Estate</span>
         <strong className="countdown-title">
@@ -80,6 +97,33 @@ export default function NextEventCountdown({
 
   const parts = splitDuration(status.remainingMs);
   const nextEv = status.nextEvent!;
+  const kickerText =
+    status.phase === 'during-day' && status.currentEvent
+      ? `Happening Now: ${status.currentEvent.title}`
+      : 'Up Next · 14 Feb 2027';
+
+  if (compact) {
+    const compactText =
+      parts.days > 0
+        ? `${parts.days}d ${pad2(parts.hours)}h ${pad2(parts.minutes)}m ${pad2(parts.seconds)}s`
+        : parts.hours > 0
+        ? `${pad2(parts.hours)}h ${pad2(parts.minutes)}m ${pad2(parts.seconds)}s`
+        : `${pad2(parts.minutes)}m ${pad2(parts.seconds)}s`;
+
+    return (
+      <section className="countdown-strip" aria-label="Next Event Countdown">
+        <div className="cd-strip-left">
+          <span className="cd-strip-kicker">{kickerText}</span>
+          <strong className="cd-strip-title">
+            {nextEv.title} · {nextEv.time}
+          </strong>
+        </div>
+        <span className="cd-strip-timer" role="timer" aria-label="Time until next event">
+          {compactText}
+        </span>
+      </section>
+    );
+  }
 
   return (
     <section className="countdown-card" aria-label="Next Event Countdown">

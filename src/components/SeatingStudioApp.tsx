@@ -23,7 +23,7 @@ import LaceEnvelope3D from '@/components/LaceEnvelope3D';
 import PaperIsometricHall from '@/components/PaperIsometricHall';
 import EditorialBooklet3D from '@/components/EditorialBooklet3D';
 
-const STORAGE_KEY = 'christy_erisson_seating_next_v2';
+const STORAGE_KEY = 'christy_erisson_seating_next_v3';
 
 interface PersistedState {
   event: EventInfo;
@@ -47,7 +47,7 @@ function createInitialState(): PersistedState {
     showTablemates: true,
     showMeal: true,
     autocomplete: true,
-    activeGuestId: 't2-l7', // Studio showcase starts on Jane Appleseed
+    activeGuestId: null, // Always start cleanly at the Entry Point
     qrUrlOverride: null
   };
 }
@@ -58,7 +58,7 @@ export default function SeatingStudioApp() {
   const [isGuestMode, setIsGuestMode] = useState(false);
   const [simulatedWeddingTime, setSimulatedWeddingTime] = useState<string | null>(null);
   const [studioTab, setStudioTab] = useState<StudioTab>('options');
-  const [frameMode, setFrameMode] = useState<StageFrameMode>('wide');
+  const [frameMode, setFrameMode] = useState<StageFrameMode>('phone');
 
   // Guest lookup UI state
   const [searchQuery, setSearchQuery] = useState('');
@@ -116,8 +116,10 @@ export default function SeatingStudioApp() {
       setIsGuestMode(true);
       next.activeGuestId = null; // Fresh empty lookup when guests scan QR
       document.body.classList.add('guest-mode');
+      document.documentElement.style.backgroundColor = '#3d0303';
     } else {
       document.body.classList.remove('guest-mode');
+      document.documentElement.style.backgroundColor = '';
     }
 
     setOriginBase(window.location.origin + window.location.pathname);
@@ -770,139 +772,126 @@ export default function SeatingStudioApp() {
 
             <div id="guest-app" className="guest-canvas">
               <div className="guest-shell">
-                {/* Stationery Header */}
-                <header className="stationery-header">
-                  <p className="micro-kicker">Welcome to the wedding of</p>
-                  <h2 className="couple-heading">
-                    {coupleParts.right ? (
-                      <>
-                        {coupleParts.left} <span className="couple-break">{coupleParts.right}</span>
-                      </>
-                    ) : (
-                      coupleParts.left
-                    )}
-                  </h2>
-                  <p className="date-line">
-                    {appState.event.dateDisplay.toUpperCase()} ·{' '}
-                    {appState.event.locationShort.toUpperCase()}
-                  </p>
-                </header>
+                {/* Stationery Header (Shown on Entry Point and Designs 01–04; condensed inside Design 05 once seat is found) */}
+                {(appState.design !== 'editorial-booklet' || !selectedGuest) && (
+                  <header className="stationery-header">
+                    <p className="micro-kicker">Welcome to the wedding of</p>
+                    <h2 className="couple-heading">
+                      {coupleParts.right ? (
+                        <>
+                          {coupleParts.left}{' '}
+                          <span className="couple-break">{coupleParts.right}</span>
+                        </>
+                      ) : (
+                        coupleParts.left
+                      )}
+                    </h2>
+                    <p className="date-line">
+                      {appState.event.dateDisplay.toUpperCase()} ·{' '}
+                      {appState.event.locationShort.toUpperCase()}
+                    </p>
+                  </header>
+                )}
 
-                {/* Unified Guest Lookup Bar (Works live across ALL 5 designs) */}
-                <section className="lookup-bar-wrap" aria-label="Find Your Seat">
-                  <form className="inline-lookup-form" onSubmit={handleLookupSubmit}>
-                    <div className="search-field-wrap">
-                      <div className="search-box-oxblood">
-                        <svg
-                          className="search-icon"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          aria-hidden="true"
-                        >
-                          <circle cx="11" cy="11" r="7" />
-                          <path d="M20 20l-3.5-3.5" />
-                        </svg>
-                        <input
-                          id="guest-search-input"
-                          type="text"
-                          className="guest-search-input-light"
-                          placeholder="TYPE YOUR NAME (E.G. JANE APPLESEED)"
-                          value={searchQuery}
-                          onFocus={() => setShowDropdown(true)}
-                          onBlur={() => setTimeout(() => setShowDropdown(false), 140)}
-                          onChange={(e) => {
-                            setSearchQuery(e.target.value);
-                            setShowDropdown(true);
-                          }}
-                          aria-label="Enter your first and last name"
-                        />
-                        {(searchQuery || selectedGuest) && (
-                          <button
-                            type="button"
-                            className="clear-search-x"
-                            onClick={handleClearGuest}
-                            aria-label="Clear search"
+                {/* Unified Search Bar for Designs 01–04 (Design 05 uses its dedicated Entry Point first) */}
+                {appState.design !== 'editorial-booklet' && (
+                  <section className="lookup-bar-wrap" aria-label="Find Your Seat">
+                    <form className="inline-lookup-form" onSubmit={handleLookupSubmit}>
+                      <div className="search-field-wrap">
+                        <div className="search-box-oxblood">
+                          <svg
+                            className="search-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            aria-hidden="true"
                           >
-                            ×
-                          </button>
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="M20 20l-3.5-3.5" />
+                          </svg>
+                          <input
+                            id="guest-search-input"
+                            type="text"
+                            className="guest-search-input-light"
+                            placeholder="TYPE YOUR NAME (E.G. JANE APPLESEED)"
+                            value={searchQuery}
+                            onFocus={() => setShowDropdown(true)}
+                            onBlur={() => setTimeout(() => setShowDropdown(false), 140)}
+                            onChange={(e) => {
+                              setSearchQuery(e.target.value);
+                              setShowDropdown(true);
+                            }}
+                            aria-label="Enter your first and last name"
+                          />
+                          {(searchQuery || selectedGuest) && (
+                            <button
+                              type="button"
+                              className="clear-search-x"
+                              onClick={handleClearGuest}
+                              aria-label="Clear search"
+                            >
+                              ×
+                            </button>
+                          )}
+                        </div>
+
+                        {showDropdown && autocompleteMatches.length > 0 && (
+                          <ul className="autocomplete-list" role="listbox">
+                            {autocompleteMatches.map((g) => (
+                              <li key={g.id}>
+                                <button
+                                  type="button"
+                                  className="autocomplete-item"
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    handleSelectGuest(g);
+                                  }}
+                                >
+                                  <span>{g.name}</span>
+                                  <span className="autocomplete-hint">
+                                    {formatSeatLocation(g)}
+                                  </span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
                         )}
                       </div>
 
-                      {showDropdown && autocompleteMatches.length > 0 && (
-                        <ul className="autocomplete-list" role="listbox">
-                          {autocompleteMatches.map((g) => (
-                            <li key={g.id}>
+                      <button type="submit" className="find-seat-btn">
+                        Find My Seat
+                      </button>
+                    </form>
+
+                    {searchFeedback && (
+                      <div className="lookup-feedback-banner">
+                        {searchFeedback.mode === 'none' ? (
+                          <p>
+                            We couldn’t find that name — try entering your first or last name, or
+                            tap any seat below.
+                          </p>
+                        ) : (
+                          <div className="feedback-choices">
+                            <span>Did you mean:</span>
+                            {searchFeedback.matches.map((m) => (
                               <button
+                                key={m.id}
                                 type="button"
-                                className="autocomplete-item"
-                                onMouseDown={(e) => {
-                                  e.preventDefault();
-                                  handleSelectGuest(g);
-                                }}
+                                className="feedback-choice-pill"
+                                onClick={() => handleSelectGuest(m)}
                               >
-                                <span>{g.name}</span>
-                                <span className="autocomplete-hint">
-                                  {formatSeatLocation(g)}
-                                </span>
+                                {m.name} ({formatSeatLocation(m)})
                               </button>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                )}
 
-                    <button type="submit" className="find-seat-btn">
-                      Find My Seat
-                    </button>
-                  </form>
-
-                  {isGuestMode && !selectedGuest && (
-                    <div className="guest-test-hints">
-                      <span>Try testing:</span>
-                      {['Jane Appleseed', 'Chloé Laurent', "Liam O'Connor", 'Elena Vance'].map(
-                        (sample) => (
-                          <button
-                            key={sample}
-                            type="button"
-                            className="guest-hint-pill"
-                            onClick={() => handleQuickDemoGuest(sample)}
-                          >
-                            {sample}
-                          </button>
-                        )
-                      )}
-                    </div>
-                  )}
-
-                  {searchFeedback && (
-                    <div className="lookup-feedback-banner">
-                      {searchFeedback.mode === 'none' ? (
-                        <p>
-                          We couldn’t find that name — try entering your first or last name, or tap
-                          any seat below.
-                        </p>
-                      ) : (
-                        <div className="feedback-choices">
-                          <span>Did you mean:</span>
-                          {searchFeedback.matches.map((m) => (
-                            <button
-                              key={m.id}
-                              type="button"
-                              className="feedback-choice-pill"
-                              onClick={() => handleSelectGuest(m)}
-                            >
-                              {m.name} ({formatSeatLocation(m)})
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </section>
-
-                {/* Active 3D Design Stage */}
+                {/* Active Design Stage */}
                 <section className="active-design-stage">
                   {(appState.design === 'webgl-eagle' ||
                     appState.design === 'candlelit-stage') && (
@@ -943,8 +932,8 @@ export default function SeatingStudioApp() {
                       guests={appState.guests}
                       selectedGuest={selectedGuest}
                       onSelectGuest={handleSelectGuest}
-                      showMeal={appState.showMeal}
-                      showTablemates={appState.showTablemates}
+                      onClearGuest={handleClearGuest}
+                      autocomplete={appState.autocomplete}
                       simulatedWeddingTime={simulatedWeddingTime}
                     />
                   )}

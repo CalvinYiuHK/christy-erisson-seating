@@ -1,14 +1,14 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   DETAILS,
   EventInfo,
   Guest,
   SCHEDULE,
-  formatSeatLocation,
-  getRundownStatus,
-  getSeatNeighbors
+  findGuests,
+  getAutocompleteMatches,
+  getRundownStatus
 } from '@/lib/seatingData';
 import { DovesSvg, TimelineIconSvg } from '@/components/Illustrations';
 import EagleMiniMap from '@/components/EagleMiniMap';
@@ -19,23 +19,36 @@ interface EditorialBooklet3DProps {
   guests: Guest[];
   selectedGuest: Guest | null;
   onSelectGuest: (guest: Guest) => void;
-  showMeal: boolean;
-  showTablemates: boolean;
+  onClearGuest: () => void;
+  autocomplete: boolean;
   simulatedWeddingTime?: string | null;
 }
 
-type BookletTab = 'seat' | 'map' | 'timeline' | 'details';
+type BookletTab = 'seat' | 'timeline' | 'details';
+
+function formatCompactSeatPos(guest: Guest): string {
+  if (guest.table === 'Head Table') {
+    return `Head Table · Seat ${guest.seat}`;
+  }
+  return `${guest.table} · ${guest.side} · Seat ${guest.seat}`;
+}
 
 export default function EditorialBooklet3D({
   event,
   guests,
   selectedGuest,
   onSelectGuest,
-  showMeal,
-  showTablemates,
+  onClearGuest,
+  autocomplete,
   simulatedWeddingTime = null
 }: EditorialBooklet3DProps) {
   const [tab, setTab] = useState<BookletTab>('seat');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    mode: 'multiple' | 'suggest' | 'none';
+    matches: Guest[];
+  } | null>(null);
   const [nowMs, setNowMs] = useState<number | null>(null);
 
   useEffect(() => {
@@ -51,23 +64,193 @@ export default function EditorialBooklet3D({
     return () => window.clearInterval(id);
   }, [simulatedWeddingTime]);
 
-  const rundown = nowMs !== null ? getRundownStatus(nowMs) : null;
-  const neighbors = selectedGuest ? getSeatNeighbors(selectedGuest, guests) : null;
-  const sameSideGuests = selectedGuest
-    ? guests
-        .filter((g) => g.table === selectedGuest.table && g.side === selectedGuest.side)
-        .sort((a, b) => a.seat - b.seat)
-    : [];
+  useEffect(() => {
+    if (!selectedGuest) {
+      setTab('seat');
+    }
+  }, [selectedGuest]);
 
+  const rundown = nowMs !== null ? getRundownStatus(nowMs) : null;
+
+  const autoMatches = useMemo(() => {
+    if (!autocomplete || !searchQuery.trim()) return [];
+    return getAutocompleteMatches(searchQuery, guests);
+  }, [autocomplete, searchQuery, guests]);
+
+  const selectAndResetSearch = (guest: Guest) => {
+    setSearchQuery('');
+    setShowDropdown(false);
+    setFeedback(null);
+    setTab('seat');
+    onSelectGuest(guest);
+  };
+
+  const handleEntrySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = findGuests(searchQuery, guests);
+    setShowDropdown(false);
+    if (res.mode === 'exact') {
+      selectAndResetSearch(res.matches[0]);
+      return;
+    }
+    if (res.mode === 'multiple' || res.mode === 'suggest' || res.mode === 'none') {
+      setFeedback({ mode: res.mode, matches: res.matches });
+    }
+  };
+
+  const handleQuickSample = (name: string) => {
+    const res = findGuests(name, guests);
+    if (res.matches[0]) {
+      selectAndResetSearch(res.matches[0]);
+    }
+  };
+
+  // STATE A: Dedicated Name Entry Point (Clean focus before lookup)
+  if (!selectedGuest) {
+    return (
+      <div className="entry-stage">
+        <div className="paper-card entry-card">
+          <DovesSvg />
+          <div className="entry-prompts">
+            <h3 className="entry-title">Find Your Seat</h3>
+            <p className="entry-subtitle">Enter your name to locate your table</p>
+          </div>
+
+          <form className="entry-form" onSubmit={handleEntrySubmit} autoComplete="off">
+            <div className="search-field-wrap">
+              <div className="entry-search-box">
+                <svg
+                  className="entry-search-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <input
+                  id="guest-search-input"
+                  type="text"
+                  className="entry-search-input"
+                  placeholder="JANE APPLESEED"
+                  value={searchQuery}
+                  onFocus={() => setShowDropdown(true)}
+                  onBlur={() => setTimeout(() => setShowDropdown(false), 140)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setFeedback(null);
+                    setShowDropdown(true);
+                  }}
+                  aria-label="Enter your first and last name"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="entry-clear-x"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setFeedback(null);
+                    }}
+                    aria-label="Clear name"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+
+              {showDropdown && autoMatches.length > 0 && (
+                <ul className="autocomplete-list" role="listbox">
+                  {autoMatches.map((g) => (
+                    <li key={g.id}>
+                      <button
+                        type="button"
+                        className="autocomplete-item"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          selectAndResetSearch(g);
+                        }}
+                      >
+                        <span>{g.name}</span>
+                        <span className="autocomplete-hint">{g.table}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <button type="submit" className="entry-submit-btn">
+              Find My Seat
+            </button>
+          </form>
+
+          {feedback && (
+            <div className="entry-feedback">
+              {feedback.mode === 'none' ? (
+                <p>
+                  We couldn’t find that name — try just your first or last name, or check with our
+                  courtyard host.
+                </p>
+              ) : (
+                <div className="entry-feedback-list">
+                  <span className="entry-feedback-label">Did you mean:</span>
+                  {feedback.matches.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className="entry-choice-btn"
+                      onClick={() => selectAndResetSearch(m)}
+                    >
+                      {m.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="guest-test-hints">
+          <span>Try:</span>
+          {['Jane Appleseed', 'Chloé Laurent', "Liam O'Connor", 'Elena Vance'].map((sample) => (
+            <button
+              key={sample}
+              type="button"
+              className="guest-hint-pill"
+              onClick={() => handleQuickSample(sample)}
+            >
+              {sample}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // STATE B: Seat Found — Compact Mobile Top Bar + 3 Tabs (My Seat | Timeline | Details)
   return (
     <div className="booklet-3d-shell">
-      <NextEventCountdown simulatedWeddingTime={simulatedWeddingTime} />
+      <div className="booklet-mini-topbar">
+        <span className="booklet-mini-couple">{event.coupleNames}</span>
+        <button
+          type="button"
+          className="change-name-btn"
+          onClick={() => {
+            setSearchQuery('');
+            setFeedback(null);
+            onClearGuest();
+          }}
+        >
+          ← Change Name
+        </button>
+      </div>
 
-      <nav className="concierge-nav" role="tablist" aria-label="Bendooley Booklet Tabs">
+      <nav className="concierge-nav is-three" role="tablist" aria-label="Wedding Guide Tabs">
         {(
           [
             ['seat', 'My Seat'],
-            ['map', 'Eagle Map'],
             ['timeline', 'Timeline'],
             ['details', 'Details']
           ] as [BookletTab, string][]
@@ -85,128 +268,29 @@ export default function EditorialBooklet3D({
         ))}
       </nav>
 
-      {selectedGuest && (
-        <div className="pinned-seat-banner">
-          <span>{selectedGuest.name}</span>
-          <strong>{formatSeatLocation(selectedGuest)}</strong>
-        </div>
-      )}
-
       <div key={tab} className="booklet-page-flip">
-        {tab === 'seat' &&
-          (selectedGuest ? (
-            <div className="booklet-seat-stack">
-              <div className="paper-card seat-reveal-card">
-                <DovesSvg />
-                <p className="seat-welcome-tag">Welcome</p>
-                <h3 className="seat-guest-name">{selectedGuest.name}</h3>
-                <div className="ornamental-rule" />
-                <p className="seat-table-number">{selectedGuest.table}</p>
-                <p className="seat-location-pill">{formatSeatLocation(selectedGuest)}</p>
-                {selectedGuest.tableName && (
-                  <p className="seat-table-theme">“{selectedGuest.tableName}”</p>
-                )}
-                {showMeal && selectedGuest.meal && (
-                  <span className="meal-pill">Menu: {selectedGuest.meal}</span>
-                )}
+        {tab === 'seat' && (
+          <div className="seat-eagle-unified">
+            <NextEventCountdown compact simulatedWeddingTime={simulatedWeddingTime} />
 
-                {showTablemates && neighbors && (
-                  <div className="tablemates-box">
-                    <p className="tablemates-label">Sitting Beside &amp; Across From You</p>
-                    <div className="tablemates-list">
-                      {neighbors.leftNeighbor && (
-                        <button
-                          type="button"
-                          className="tablemate-chip is-btn"
-                          onClick={() => onSelectGuest(neighbors.leftNeighbor!)}
-                        >
-                          Left (#{neighbors.leftNeighbor.seat}): {neighbors.leftNeighbor.name}
-                        </button>
-                      )}
-                      {neighbors.rightNeighbor && (
-                        <button
-                          type="button"
-                          className="tablemate-chip is-btn"
-                          onClick={() => onSelectGuest(neighbors.rightNeighbor!)}
-                        >
-                          Right (#{neighbors.rightNeighbor.seat}): {neighbors.rightNeighbor.name}
-                        </button>
-                      )}
-                      {neighbors.acrossNeighbor && (
-                        <button
-                          type="button"
-                          className="tablemate-chip is-btn"
-                          onClick={() => onSelectGuest(neighbors.acrossNeighbor!)}
-                        >
-                          Across (#{neighbors.acrossNeighbor.seat}):{' '}
-                          {neighbors.acrossNeighbor.name}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {showTablemates && sameSideGuests.length > 0 && (
-                  <div className="tablemates-box">
-                    <p className="tablemates-label">
-                      All {sameSideGuests.length} Guests on {selectedGuest.side} Side
-                    </p>
-                    <div className="tablemates-list">
-                      {sameSideGuests.map((m) => (
-                        <button
-                          key={m.id}
-                          type="button"
-                          className={`tablemate-chip is-btn ${
-                            m.id === selectedGuest.id ? 'is-self' : ''
-                          }`}
-                          onClick={() => onSelectGuest(m)}
-                        >
-                          #{m.seat} {m.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Instant 2D Eagle-Eye Map showing ONLY the guest's exact chair */}
-              <EagleMiniMap
-                guests={guests}
-                selectedGuest={selectedGuest}
-                onSelectGuest={onSelectGuest}
-                variant="oxblood"
-              />
+            {/* 1 Clean Line for Table & Seat + Immediate 2D Eagle-Eye Map */}
+            <div className="seat-one-line-card" aria-label="Assigned table and seat">
+              <span className="seat-one-line-name">{selectedGuest.name}</span>
+              <strong className="seat-one-line-pos">{formatCompactSeatPos(selectedGuest)}</strong>
             </div>
-          ) : (
-            <div className="booklet-seat-stack">
-              <div className="paper-card seat-reveal-card">
-                <DovesSvg />
-                <p className="seat-welcome-tag">Bendooley Estate · 3 Long Tables</p>
-                <p className="feedback-body">
-                  Type your name above to reveal your table and pinpoint your exact chair on the 2D
-                  Eagle-Eye map below.
-                </p>
-              </div>
-              <EagleMiniMap
-                guests={guests}
-                selectedGuest={null}
-                onSelectGuest={onSelectGuest}
-                variant="oxblood"
-              />
-            </div>
-          ))}
 
-        {tab === 'map' && (
-          <EagleMiniMap
-            guests={guests}
-            selectedGuest={selectedGuest}
-            onSelectGuest={onSelectGuest}
-            variant="oxblood"
-          />
+            <EagleMiniMap
+              guests={guests}
+              selectedGuest={selectedGuest}
+              onSelectGuest={onSelectGuest}
+              variant="oxblood"
+            />
+          </div>
         )}
 
         {tab === 'timeline' && (
           <div className="concierge-panel">
+            <NextEventCountdown simulatedWeddingTime={simulatedWeddingTime} />
             <h3 className="concierge-script-heading">Our Timeline</h3>
             <div className="timeline-grid">
               {SCHEDULE.map((item) => {
