@@ -655,7 +655,7 @@
           (isAssigned ? '<circle class="pulse-ring" cx="' + t.x + '" cy="' + t.y + '" r="' + (t.r + 3) + '"></circle>' : '') +
           '<circle class="map-table-shape" cx="' + t.x + '" cy="' + t.y + '" r="' + t.r + '"></circle>' +
           '<text class="map-table-label" x="' + t.x + '" y="' + t.y + '">' + esc(t.id) + '</text>' +
-          '<text class="map-table-sub" x="' + t.x + '" y="' + (t.y + t.r + 15) + '">' + esc(t.themeName) + '</text>' +
+          '<text class="map-table-sub" x="' + t.x + '" y="' + (t.y + t.r + 14) + '">' + esc(t.themeName) + '</text>' +
         '</g>'
       );
     }).join('');
@@ -673,16 +673,16 @@
           ? '<div class="floorplan-notice">Assigned to <strong>' + esc(tableDisplayLabel(guest.table)) + '</strong> (custom table outside main floor layout 1–8).</div>'
           : '') +
         '<div class="floorplan-svg-wrap">' +
-          '<svg class="venue-svg" viewBox="0 0 340 380" role="img" aria-label="The Stables Bendooley Estate seating floor plan">' +
-            '<rect class="venue-outline" x="14" y="14" width="312" height="352" rx="8"></rect>' +
-            '<text class="venue-zone-label" x="170" y="27">THE STABLES · BENDOOLEY ESTATE</text>' +
-            '<rect class="venue-zone" x="115" y="152" width="110" height="84" rx="6"></rect>' +
-            '<text class="venue-zone-label" x="170" y="191">DANCE</text>' +
-            '<text class="venue-zone-label" x="170" y="205">FLOOR</text>' +
-            '<rect class="venue-zone" x="24" y="330" width="62" height="24" rx="3"></rect>' +
-            '<text class="venue-zone-label" x="55" y="345">BAR</text>' +
-            '<line class="venue-outline" x1="120" y1="366" x2="220" y2="366" stroke-width="3"></line>' +
-            '<text class="venue-zone-label" x="170" y="357">COURTYARD ENTRANCE</text>' +
+          '<svg class="venue-svg" viewBox="0 0 340 396" role="img" aria-label="The Stables Bendooley Estate seating floor plan">' +
+            '<rect class="venue-outline" x="14" y="14" width="312" height="368" rx="8"></rect>' +
+            '<text class="venue-zone-label" x="170" y="28">THE STABLES · BENDOOLEY ESTATE</text>' +
+            '<rect class="venue-zone" x="115" y="148" width="110" height="82" rx="6"></rect>' +
+            '<text class="venue-zone-label" x="170" y="186">DANCE</text>' +
+            '<text class="venue-zone-label" x="170" y="200">FLOOR</text>' +
+            '<rect class="venue-zone" x="22" y="346" width="56" height="22" rx="3"></rect>' +
+            '<text class="venue-zone-label" x="50" y="360">BAR</text>' +
+            '<line class="venue-outline" x1="115" y1="382" x2="225" y2="382" stroke-width="3"></line>' +
+            '<text class="venue-zone-label" x="170" y="373">COURTYARD ENTRANCE</text>' +
             mapMarkup +
           '</svg>' +
         '</div>' +

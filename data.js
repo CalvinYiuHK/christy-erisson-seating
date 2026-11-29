@@ -97,81 +97,81 @@
       themeName: 'Christy & Erisson',
       shape: 'rect',
       x: 170,
-      y: 52,
+      y: 54,
       w: 176,
-      h: 34
+      h: 32
     },
     '1': {
       id: '1',
       label: 'Table 1',
       themeName: 'Berrima',
       shape: 'circle',
-      x: 68,
-      y: 122,
-      r: 23
+      x: 64,
+      y: 118,
+      r: 21
     },
     '2': {
       id: '2',
       label: 'Table 2',
       themeName: 'Bowral',
       shape: 'circle',
-      x: 272,
-      y: 122,
-      r: 23
+      x: 276,
+      y: 118,
+      r: 21
     },
     '3': {
       id: '3',
       label: 'Table 3',
       themeName: 'The Courtyard',
       shape: 'circle',
-      x: 62,
-      y: 194,
-      r: 23
+      x: 60,
+      y: 186,
+      r: 21
     },
     '4': {
       id: '4',
       label: 'Table 4',
       themeName: 'The Book Barn',
       shape: 'circle',
-      x: 278,
-      y: 194,
-      r: 23
+      x: 280,
+      y: 186,
+      r: 21
     },
     '5': {
       id: '5',
       label: 'Table 5',
       themeName: 'Hong Kong',
       shape: 'circle',
-      x: 68,
-      y: 268,
-      r: 23
+      x: 64,
+      y: 254,
+      r: 21
     },
     '6': {
       id: '6',
       label: 'Table 6',
       themeName: 'Sydney Harbour',
       shape: 'circle',
-      x: 272,
-      y: 268,
-      r: 23
+      x: 276,
+      y: 254,
+      r: 21
     },
     '7': {
       id: '7',
       label: 'Table 7',
       themeName: 'Stormy’s Corner',
       shape: 'circle',
-      x: 118,
-      y: 320,
-      r: 22
+      x: 114,
+      y: 304,
+      r: 20
     },
     '8': {
       id: '8',
       label: 'Table 8',
       themeName: 'Valentine',
       shape: 'circle',
-      x: 222,
-      y: 320,
-      r: 22
+      x: 226,
+      y: 304,
+      r: 20
     }
   };
 
