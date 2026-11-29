@@ -1,34 +1,38 @@
-# Christy & Erisson — Digital Wedding Seating Chart
+# Christy & Erisson — 3D Eagle-Eye Digital Seating Chart
 
-A zero-build, mobile-first QR seating chart prototype styled faithfully after Christy & Erisson’s wedding website (`https://ec140227.my.canva.site/`), featuring **deep `#3D0303` oxblood**, **cream cotton stationery (`#ECE7DC`) with `#460000` wine ink**, **Pinyon Script + Cormorant Garamond + Montserrat typography**, **a lace-trimmed envelope with metallic silver `EC` wax seal**, and **real Bendooley Estate (14 February 2027) event details**.
+Built with **Next.js (App Router, static export)**, **Three.js (WebGL)**, and **CSS 3D**, styled faithfully after Christy & Erisson’s wedding site (`https://ec140227.my.canva.site/`) for **The Stables, Bendooley Estate (14 February 2027)**.
+
+Designed around their real **3 long banquet tables × 12 seats per side each (72 banquet seats) + 6-seat Head Table = 78 unique seats**, complete with **Eagle-Eye seat locating**, **beside/across dinner neighbor detection**, and **5 distinct 3D-ish experiences**.
 
 ## Live Demo (GitHub Pages)
 
-- **Studio Showcase (Phone Preview + Controls):** https://calvinyiuhk.github.io/christy-erisson-seating/
-- **Pure Guest View (Full-screen Mobile Experience):** https://calvinyiuhk.github.io/christy-erisson-seating/?view=guest
-  - Optional query params: `?view=guest&idea=classic&theme=oxblood`
-  - `idea` options: `classic`, `floorplan`, `envelope`, `concierge`
-  - `theme` options: `oxblood`, `cream`, `heritage`, `champagne`
+- **Studio Showcase (All 5 Designs + Guest Manager + Printable QR):**  
+  https://calvinyiuhk.github.io/christy-erisson-seating/
+- **Pure Guest View (Full-screen QR landing page):**  
+  https://calvinyiuhk.github.io/christy-erisson-seating/?view=guest
 
-## Quick Start (Run Locally)
+Direct links to each design in Guest View:
+1. **3D Eagle-Eye Stables Hall (Three.js WebGL):** `?view=guest&design=webgl-eagle`
+2. **3D Lace Envelope & Flip Card (CSS 3D):** `?view=guest&design=lace-envelope`
+3. **3D Paper-Cut Pop-Up Theatre (CSS 3D Isometric):** `?view=guest&design=paper-isometric`
+4. **Candlelit Midnight Stage (WebGL Cinema):** `?view=guest&design=candlelit-stage`
+5. **Bendooley 3D Editorial Booklet (All-in-One):** `?view=guest&design=editorial-booklet`
 
-Serve the folder with Python (or any static file server):
+## Run Locally
 
 ```bash
 cd /Users/calvinyiu/.gemini/antigravity/scratch/wedding-seating-mockup
-python3 -m http.server 8765
+npm install
+npm run dev
 ```
 
-Then open `http://localhost:8765` (Studio mode) or `http://localhost:8765/?view=guest` (Pure Guest View).
+Or build the static production export to `out/`:
 
-## 4 Guest Experience Ideas Included
+```bash
+npm run build
+```
 
-1. **Classic Stationery (`Site Match`)** — Deep `#3D0303` oxblood canvas with `Pinyon Script` header and a double-framed `#ECE7DC` cream cotton lookup & seat card adorned with kissing doves.
-2. **Interactive Floor Plan** — Displays an architectural map of **The Stables, Bendooley Estate** pulsing the guest’s assigned table relative to the Courtyard Entrance, Bar, Dance Floor, and Head Table.
-3. **Wax-Seal Reveal** — Recreates their Canva cover envelope: a lace-trimmed cream cotton V-flap envelope with stacked `E/C` monogram, white calla lilies, and a cool metallic silver `EC` wax seal that opens to a personal keepsake card.
-4. **Event Concierge** — Pins the guest’s seat number at the top and unlocks tabs for their **2×4 hand-drawn `Our Timeline`** (`3:30 PM`–`10:00 PM`), **The Details** (Bendooley Estate, dress code, directions, gifts), and **Dinner Menu**.
+## Editing Guests & Event Data
 
-## Editing Guests & Event Details
-
-- **In the UI:** Use the **Design** and **Guests** tabs in Studio mode (add individual guests, change tables inline, or paste CSV rows in `Name, Table, Meal, Note` format). Changes persist in `localStorage`; click **Reset Demo** to restore defaults.
-- **In Code:** Edit `DEFAULT_EVENT`, `TABLES`, `DEFAULT_GUESTS`, `SCHEDULE`, `DETAILS`, and `MENU` in `data.js`.
+- **In the UI:** Open the **Guests (78)** tab in Studio mode to search, jump to seats, add guests (`Table`, `Side`, `Seat`), or bulk import CSV (`Name, Table, Side, Seat, Meal, Note`).
+- **In Code:** Edit `DEFAULT_EVENT`, `TABLES`, `DEFAULT_GUESTS`, `SCHEDULE`, `DETAILS`, and `MENU` inside `src/lib/seatingData.ts`.
