@@ -91,10 +91,12 @@ export default function SeatingStudioApp() {
           ...next,
           ...parsed,
           event: { ...DEFAULT_EVENT, ...(parsed.event || {}) },
-          guests:
-            Array.isArray(parsed.guests) && parsed.guests.length > 0
-              ? parsed.guests
-              : next.guests
+          guests: (Array.isArray(parsed.guests) && parsed.guests.length > 0
+            ? parsed.guests
+            : next.guests
+          ).map((g) =>
+            g.id === 'ht-3' && g.name === 'Christy Choi' ? { ...g, name: 'Christy Ho' } : g
+          )
         };
       }
     } catch {

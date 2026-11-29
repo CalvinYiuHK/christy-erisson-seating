@@ -218,7 +218,7 @@ export const DEFAULT_GUESTS: Guest[] = [
   // HEAD TABLE (Seats 1 - 6)
   makeGuest('ht-1', 'Claire Moreau', 'Bride’s Sister', 'Head Table', 'Front', 1, 'Truffle Risotto (V)', 'So lucky to have you as a sister and best friend right here at the Head Table.'),
   makeGuest('ht-2', 'Elena Vance', 'Maid of Honor', 'Head Table', 'Front', 2, 'Wild Barramundi', 'Thank you for standing by my side since day one, Elena. Tonight at The Stables would not feel complete without you next to us.'),
-  makeGuest('ht-3', 'Christy Choi', 'The Bride', 'Head Table', 'Front', 3, 'Wild Barramundi', 'Welcome to our Valentine’s Day celebration at Bendooley Estate!'),
+  makeGuest('ht-3', 'Christy Ho', 'The Bride', 'Head Table', 'Front', 3, 'Wild Barramundi', 'Welcome to our Valentine’s Day celebration at Bendooley Estate!'),
   makeGuest('ht-4', 'Erisson Choi', 'The Groom', 'Head Table', 'Front', 4, 'Wagyu Tenderloin', 'Thank you all for filling The Stables with so much warmth and love tonight!'),
   makeGuest('ht-5', 'Marco Rossi', 'Best Man', 'Head Table', 'Front', 5, 'Wagyu Tenderloin', 'Marco, thank you for keeping Erisson calm all morning and for ten years of unforgettable adventures.'),
   makeGuest('ht-6', 'Luca Conti', 'Groom’s Brother', 'Head Table', 'Front', 6, 'Wagyu Tenderloin', 'Raise a glass with us tonight, Luca — thank you for bringing so much laughter to every family dinner.'),
